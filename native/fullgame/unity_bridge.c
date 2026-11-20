@@ -219,8 +219,13 @@ void unity_read_menu_cursor(float *x, float *y) {
 }
 float unity_cursor_depth(void) { return cursor_enabled ? cursor_depth : 0; }
 void unity_set_stage(int stage) { game_stage=stage; }
-void unity_set_tag(int tag) { object_tag=tag; }
-int unity_get_tag(void) { return object_tag; }
+/* (0x100: an object's display list, not the level's; for unity_cutaway, the host sees the tag without it) */
+static int object_drawing, raw_tag;
+void unity_set_tag(int tag) { raw_tag=tag; object_tag=tag&0xff; object_drawing=(tag&0x100)!=0; }
+int unity_get_tag(void) { return raw_tag; }
+int unity_drawing_object(void) { return object_drawing || object_tag; }
+int unity_in_diorama(void) { return draw_far; }
+const float *unity_camera_view(void) { return camera_matrix; }
 /* With 60 fps interpolation the game frame is drawn between the previous camera and this one: the camera of
  * the frame last drawn is the one reported. */
 void unity_set_camera(const float *matrix) {

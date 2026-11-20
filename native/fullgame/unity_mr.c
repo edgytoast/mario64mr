@@ -19,7 +19,7 @@
 
 /* The options menu's values (unity_options.h); Unity sets them from what it kept as the game starts */
 unsigned int gUnityOptions[UNITY_OPT_COUNT] = { 2, 3, 2, 2, 4, 0, 0, 0, 127, 127, 127, 127, 1, 0, 1,
-                                                ((1u << UNITY_HAND_CHEAT_COUNT) - 1) ^ UNITY_HAND_CHEATS_INVERTED, 0, 0, 0 };
+                                                ((1u << UNITY_HAND_CHEAT_COUNT) - 1) ^ UNITY_HAND_CHEATS_INVERTED, 0, 0, 0, 1 };
 bool gUnityHandCheats[UNITY_HAND_CHEAT_COUNT];
 int unity_hand_cheat(int which) { return Cheats.EnableCheats && gUnityHandCheats[which]; }
 EXPORT unsigned int *sm64unity_options(void) { return gUnityOptions; }
@@ -80,6 +80,83 @@ void unity_viewer(Vec3f out) {
         out[j] = 0;
         for (int i = 0; i < 3; i++) out[j] += (billboard_at[i] - view[3][i]) * view[j][i];
     }
+}
+
+/* Graphics › Diorama walls. A diorama is seen from outside, and from above: walls between you and the rooms hide
+ * them. In MR the game's culling is off (gfx_pc.c: it would cull from the game camera), so each triangle is checked
+ * here, from your head (billboard_at, in the camera's view space, as the vertices are):
+ * - one culled from behind (G_CULL_BACK) and facing away from you is left out. Rooms (the castle's, the caves')
+ *   are boxes facing in: from outside, the walls and ceilings on your side are their backs, and the inside shows;
+ * - a wall of the level (steep, not an object's) crossing the way from your eyes to Mario is left out, short of
+ *   Mario: buildings facing out (Big Boo's Haunt, the castle from its grounds) open where he's behind them. */
+#define CUTAWAY_RADIUS 200.f  /* (how far round the way to Mario a wall goes: about Mario's height and more) */
+#define CUTAWAY_STEEP 0.5f    /* (a wall: its face within 60 degrees of level) */
+extern int unity_in_diorama(void);
+extern int unity_drawing_object(void);
+extern const float *unity_camera_view(void);
+int unity_mario_outside(void);
+static float dot3(const float *a, const float *b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+static void sub3(float *out, const float *a, const float *b) { for (int i = 0; i < 3; i++) out[i] = a[i] - b[i]; }
+/* The squared distance from p to the triangle abc (Ericson, Real-Time Collision Detection, 5.1.5) */
+static float triangle_distance2(const float *p, const float *a, const float *b, const float *c) {
+    float ab[3], ac[3], ap[3], bp[3], cp[3], q[3];
+    sub3(ab, b, a); sub3(ac, c, a); sub3(ap, p, a);
+    float d1 = dot3(ab, ap), d2 = dot3(ac, ap);
+    if (d1 <= 0 && d2 <= 0) { sub3(q, p, a); return dot3(q, q); }
+    sub3(bp, p, b);
+    float d3 = dot3(ab, bp), d4 = dot3(ac, bp);
+    if (d3 >= 0 && d4 <= d3) { sub3(q, p, b); return dot3(q, q); }
+    float vc = d1 * d4 - d3 * d2, v, w;
+    if (vc <= 0 && d1 >= 0 && d3 <= 0) {
+        v = d1 / (d1 - d3);
+        for (int i = 0; i < 3; i++) q[i] = p[i] - (a[i] + v * ab[i]);
+        return dot3(q, q);
+    }
+    sub3(cp, p, c);
+    float d5 = dot3(ab, cp), d6 = dot3(ac, cp);
+    if (d6 >= 0 && d5 <= d6) { sub3(q, p, c); return dot3(q, q); }
+    float vb = d5 * d2 - d1 * d6;
+    if (vb <= 0 && d2 >= 0 && d6 <= 0) {
+        w = d2 / (d2 - d6);
+        for (int i = 0; i < 3; i++) q[i] = p[i] - (a[i] + w * ac[i]);
+        return dot3(q, q);
+    }
+    float va = d3 * d6 - d5 * d4;
+    if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) {
+        w = (d4 - d3) / ((d4 - d3) + (d5 - d6));
+        for (int i = 0; i < 3; i++) q[i] = p[i] - (b[i] + w * (c[i] - b[i]));
+        return dot3(q, q);
+    }
+    float denom = 1.f / (va + vb + vc);
+    v = vb * denom; w = vc * denom;
+    for (int i = 0; i < 3; i++) q[i] = p[i] - (a[i] + ab[i] * v + ac[i] * w);
+    return dot3(q, q);
+}
+int unity_cutaway(const float *a, const float *b, const float *c, int cullsBack, int perspective) {
+    if (!perspective || !billboard_eye || !unity_in_diorama() || !gUnityOptions[UNITY_OPT_DIORAMA_WALLS]) return 0;
+    const float *eye = billboard_at;
+    float ab[3], ac[3], n[3], toEye[3];
+    sub3(ab, b, a); sub3(ac, c, a); sub3(toEye, eye, a);
+    n[0] = ab[1] * ac[2] - ab[2] * ac[1];
+    n[1] = ab[2] * ac[0] - ab[0] * ac[2];
+    n[2] = ab[0] * ac[1] - ab[1] * ac[0];
+    /* (counter-clockwise is the front, as gfx_pc.c's own culling has it) */
+    if (cullsBack && dot3(n, toEye) <= 0) return 1;
+    if (unity_drawing_object() || gMarioObject == NULL || unity_mario_outside()) return 0;
+    float length = sqrtf(dot3(n, n));
+    if (length < 1e-4f || fabsf(dot3(n, billboard_up)) > CUTAWAY_STEEP * length) return 0;
+    /* Mario's middle, in the camera's view space */
+    const float *m = unity_camera_view();
+    float at[3] = { gMarioState->pos[0], gMarioState->pos[1] + 80.f, gMarioState->pos[2] }, mario[3], way[3];
+    for (int i = 0; i < 3; i++) mario[i] = at[0] * m[i] + at[1] * m[4 + i] + at[2] * m[8 + i] + m[12 + i];
+    sub3(way, mario, eye);
+    /* Where the way to Mario meets the wall's plane: between your eyes and him, then near enough the triangle */
+    float across = dot3(n, way);
+    if (fabsf(across) < 1e-6f * length * sqrtf(dot3(way, way))) return 0;
+    float t = -dot3(n, toEye) / across;
+    if (t <= 0 || t >= 1) return 0;
+    float p[3] = { eye[0] + way[0] * t, eye[1] + way[1] * t, eye[2] + way[2] * t };
+    return triangle_distance2(p, a, b, c) < CUTAWAY_RADIUS * CUTAWAY_RADIUS;
 }
 
 /* A sky's tile at a place in its panorama (row * 10 + column, skybox.c's): with the game's data outside it, the

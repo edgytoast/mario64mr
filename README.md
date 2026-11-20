@@ -259,6 +259,8 @@ An Xbox controller paired with the headset works too (A = A, X / B = B, triggers
   goes into the level: pinch a tile and it's in your fingers over the level, to let go of where you like; look at
   a tile and pinch, and it's put down near Mario.
 - On Vision Pro the character button stands on the table on your left, and moves with the base too.
+- Walls don't hide the rooms: the ones on your side of a room are cut away, and so is any wall between you and
+  Mario, so you see in wherever you stand (Graphics › Diorama walls).
 - To leave, lift the base up off the table: the level sinks back into it and the window is back in your hand.
   Leaving the course ends the diorama too.
 
@@ -277,6 +279,7 @@ Move with the stick, change with the stick left / right, A to pick, B to go back
 | Graphics › Sharpening | The headset's own sharpening of the picture |
 | Graphics › Hands | Your hands over the window and in the level: Mario's white gloves, or your own (passthrough). Out in your room they're always your own |
 | Graphics › Character | Who Mario's played as: Mario, or anyone else who walks (Play as anyone, under Apple Vision Pro) |
+| Graphics › Diorama walls | Cut away (default): in a diorama, the walls and ceilings on your side of a room are left out so you see in, and so is any wall between you and Mario. Shown: every wall drawn |
 | Graphics › Defaults | Puts all the graphics options back as they were |
 | Sound | The music, sound effects and ambience volumes |
 | HUD | The lives, coins and stars counters on or off |

@@ -30,6 +30,7 @@ MR_STRINGS = """
 #define TEXT_MR_HANDS        _("Hands")
 #define TEXT_MR_ROOM_MESH    _("Room")
 #define TEXT_MR_FORGET_ROOM  _("Forget the room")
+#define TEXT_MR_DIORAMA_WALLS _("Diorama walls")
 #define TEXT_MR_72HZ    _("72 Hz")
 #define TEXT_MR_80HZ    _("80 Hz")
 #define TEXT_MR_90HZ    _("90 Hz")
@@ -67,6 +68,7 @@ MR_STRINGS = """
 #define TEXT_MR_HAND_PICK_UP _("Hands pick up enemies")
 #define TEXT_MR_CHEST        _("Treasure chest")
 #define TEXT_MR_CHARACTER    _("Character")
+#define TEXT_MR_CUT_AWAY _("Cut away")
 """
 
 # Who you can play as (unity_character.inc.h's unity_characters, in its order: prepare checks they agree)
@@ -294,6 +296,24 @@ def prepare(root, rom, sixty=True, external_data=True):
                        '    if (!unity_is_mr() && (v1->clip_rej & v2->clip_rej & v3->clip_rej)) {')
     gfx = replace_once(gfx, '    if ((rsp.geometry_mode & G_CULL_BOTH) != 0) {',
                        '    if (!unity_is_mr() && (rsp.geometry_mode & G_CULL_BOTH) != 0) {')
+    # A diorama is seen from outside: its walls can be cut away from your eyes (unity_cutaway, Graphics › Diorama
+    # walls), so each vertex is kept in the camera's view space too, where your head is given (sm64unity_billboards)
+    gfx = 'extern int unity_cutaway(const float *a, const float *b, const float *c, int cullsBack, int perspective);\n' + gfx
+    gfx = replace_once(gfx, '    float x, y, z, w;\n    float u, v;', '    float x, y, z, w;\n    float vx, vy, vz;\n    float u, v;')
+    gfx = replace_once(gfx, '        float w = v->ob[0] * rsp.MP_matrix[0][3] + v->ob[1] * rsp.MP_matrix[1][3] + v->ob[2] * rsp.MP_matrix[2][3] + rsp.MP_matrix[3][3];\n',
+                       '        float w = v->ob[0] * rsp.MP_matrix[0][3] + v->ob[1] * rsp.MP_matrix[1][3] + v->ob[2] * rsp.MP_matrix[2][3] + rsp.MP_matrix[3][3];\n'
+                       '        if (unity_is_mr()) {\n'
+                       '            float (*mv)[4] = rsp.modelview_matrix_stack[rsp.modelview_matrix_stack_size - 1];\n'
+                       '            d->vx = v->ob[0] * mv[0][0] + v->ob[1] * mv[1][0] + v->ob[2] * mv[2][0] + mv[3][0];\n'
+                       '            d->vy = v->ob[0] * mv[0][1] + v->ob[1] * mv[1][1] + v->ob[2] * mv[2][1] + mv[3][1];\n'
+                       '            d->vz = v->ob[0] * mv[0][2] + v->ob[1] * mv[1][2] + v->ob[2] * mv[2][2] + mv[3][2];\n'
+                       '        }\n')
+    gfx = replace_once(gfx, '    if (!unity_is_mr() && (rsp.geometry_mode & G_CULL_BOTH) != 0) {',
+                       '    if (unity_is_mr() && unity_cutaway(&v1->vx, &v2->vx, &v3->vx, (rsp.geometry_mode & G_CULL_BOTH) == G_CULL_BACK,\n'
+                       '                                       rsp.P_matrix[3][3] == 0.0f)) {\n'
+                       '        return;\n'
+                       '    }\n'
+                       '    if (!unity_is_mr() && (rsp.geometry_mode & G_CULL_BOTH) != 0) {')
     (root / "src/pc/gfx/gfx_pc.c").write_text(gfx)
     graph_h = original("src/engine/graph_node.h")
     graph_h = replace_once(graph_h, '    struct DisplayListNode *next;',
@@ -329,7 +349,8 @@ def prepare(root, rom, sixty=True, external_data=True):
                          '        geo_process_node_and_siblings(node->objNode->header.gfx.sharedChild);\n'
                          '        unity_character_drop = unityDrop; }\n')
     graph = replace_once(graph, '        listNode->displayList = displayList;',
-                         '        listNode->displayList = displayList;\n        listNode->unityTag = unity_graph_tag(gCurGraphNodeObject, unity_shadow_tag);')
+                         '        listNode->displayList = displayList;\n        listNode->unityTag = unity_graph_tag(gCurGraphNodeObject, unity_shadow_tag);\n'
+                         '        if (gCurGraphNodeObject != NULL) listNode->unityTag |= 0x100; /* (an object\'s: unity_cutaway) */')
     tag_begin = '                gDisplayListHead->words.w0 = 0xD2000000;\n                (gDisplayListHead++)->words.w1 = currList->unityTag;\n'
     tag_end = '\n                gDisplayListHead->words.w0 = 0xD2000000;\n                (gDisplayListHead++)->words.w1 = 0;'
     if sixty:

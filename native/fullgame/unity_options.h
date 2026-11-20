@@ -27,6 +27,8 @@ enum UnityOption {
     UNITY_OPT_ROOM_MESH,     /* (Vision Pro) the room's surfaces as the game has them, drawn over it: 0 hidden, 1 shown */
     UNITY_OPT_FORGET_ROOM,   /* (Vision Pro) Forget the room: counts the presses (the host forgets the saved room) */
     UNITY_OPT_CHARACTER,     /* who Mario's played as (unity_character.inc.h): 0 Mario */
+    UNITY_OPT_DIORAMA_WALLS, /* a diorama's walls: 0 all shown, 1 cut away where they face you or hide Mario
+                                (unity_cutaway) */
     UNITY_OPT_COUNT
 };
 extern unsigned int gUnityOptions[UNITY_OPT_COUNT];
