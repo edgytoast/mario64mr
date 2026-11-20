@@ -22,6 +22,7 @@
 		42AE68490F935D0275857A81 /* Diorama.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A92C8EA421D615DA6690C3 /* Diorama.swift */; };
 		43E1013DAAA260DEE0D418C6 /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9DD4CFD5E67B1A2DED671C72 /* MetalKit.framework */; };
 		49758A8AF61B65E3303DC9BA /* AudioOutput.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68CB7AAC7557608A6803DF2B /* AudioOutput.swift */; };
+		C4A12B7E9D3F5E6A1B2C3D01 /* CharacterButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4A12B7E9D3F5E6A1B2C3D02 /* CharacterButton.swift */; };
 		552073DBB32DEC6105D49E01 /* TreasureChest.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBEDD99EFDFFEDB7B01AE4F8 /* TreasureChest.swift */; };
 		5624D0B90790FD7FD31EDD56 /* SM64Game.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = BE83807C8E67A0F0C77270C6 /* SM64Game.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		5BDC3704A5F3BCDC09B0CFFB /* RightGlove.glove in Resources */ = {isa = PBXBuildFile; fileRef = 6357D74BBDD470B8AC820B4F /* RightGlove.glove */; };
@@ -113,6 +114,7 @@
 		F8BBF6B2C6F0F9C0FA8A30EB /* Gloves.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Gloves.swift; sourceTree = "<group>"; };
 		FA91C4F5557E9231F3E72B88 /* RoomMesh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomMesh.swift; sourceTree = "<group>"; };
 		FB1BEFCF61DEC99C3DA05E63 /* Mario64MR-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Mario64MR-Bridging-Header.h"; sourceTree = "<group>"; };
+		C4A12B7E9D3F5E6A1B2C3D02 /* CharacterButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterButton.swift; sourceTree = "<group>"; };
 		FBEDD99EFDFFEDB7B01AE4F8 /* TreasureChest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TreasureChest.swift; sourceTree = "<group>"; };
 		"TEMP_C57DC855-4C98-455B-AA23-7B31F8849D34" /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -255,6 +257,7 @@
 				FA91C4F5557E9231F3E72B88 /* RoomMesh.swift */,
 				7F7340C8F92D6C1C7DB67773 /* RoomPlacement.swift */,
 				194C5C257E8D09FFA5448CA8 /* RoomProps.swift */,
+				C4A12B7E9D3F5E6A1B2C3D02 /* CharacterButton.swift */,
 				FBEDD99EFDFFEDB7B01AE4F8 /* TreasureChest.swift */,
 			);
 			path = Renderer;
@@ -369,6 +372,7 @@
 				A1D5135FB4D76F34960EC809 /* SpatialControllers.swift in Sources */,
 				29C2520D71F9D7F771978A55 /* TexturePacks.swift in Sources */,
 				F11133D0BB78769A0F93253D /* TitleScreen.swift in Sources */,
+				C4A12B7E9D3F5E6A1B2C3D01 /* CharacterButton.swift in Sources */,
 				552073DBB32DEC6105D49E01 /* TreasureChest.swift in Sources */,
 				255784D2C1188D2EC24CD51F /* ZipArchive.swift in Sources */,
 			);

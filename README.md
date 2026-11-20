@@ -258,6 +258,7 @@ An Xbox controller paired with the headset works too (A = A, X / B = B, triggers
 - The treasure chest sits on the table beside the base, on your right, and moves with it. What you take out of it
   goes into the level: pinch a tile and it's in your fingers over the level, to let go of where you like; look at
   a tile and pinch, and it's put down near Mario.
+- On Vision Pro the character button stands on the table on your left, and moves with the base too.
 - To leave, lift the base up off the table: the level sinks back into it and the window is back in your hand.
   Leaving the course ends the diorama too.
 
@@ -275,6 +276,7 @@ Move with the stick, change with the stick left / right, A to pick, B to go back
 | Graphics › Textures | The game's textures in the distance: as the N64 drew them (they shimmer far away), or smoothed with mipmaps and anisotropic filtering |
 | Graphics › Sharpening | The headset's own sharpening of the picture |
 | Graphics › Hands | Your hands over the window and in the level: Mario's white gloves, or your own (passthrough). Out in your room they're always your own |
+| Graphics › Character | Who Mario's played as: Mario, or anyone else who walks (Play as anyone, under Apple Vision Pro) |
 | Graphics › Defaults | Puts all the graphics options back as they were |
 | Sound | The music, sound effects and ambience volumes |
 | HUD | The lives, coins and stars counters on or off |
@@ -497,6 +499,22 @@ build in Xcode.
 
 **Your room, remembered.** visionOS scans your room afresh every launch, and lets go of parts of it as you move about. Mario 64 MR keeps what it let go of, and saves the room every 20 seconds against a world anchor, which visionOS finds again the next time you're in the same room: the room from before comes back at once, filling in what the scan hasn't reached yet, and the room fills in more each time you play. Wherever the scan sees something again, its new view replaces the saved one; anything it hasn't seen again in 3 launches (furniture moved, or gone) is forgotten. Up to 8 rooms are kept, saved again as the room closes, and left out of backups. Options › Graphics › Forget the room wipes them all and starts afresh.
 
+**Play as anyone.** Mario can be played as anyone in the game who walks: Goomba, Bob-omb, Toad, Peach, Yoshi, Koopa,
+Ukiki, Tuxie and the big penguin, Chuckya, Bully and Chill Bully, King Bob-omb, a Bob-omb Buddy, Spindrift, Monty Mole,
+Mips, Moneybag, Scuttlebug, Heave-Ho, Mr. Blizzard, Bowser, Whomp and King Whomp, Thwomp, Chain Chomp and the Piranha
+Plant. Past the window's upper right corner stands a little figure of whoever you're playing as, slowly turning.
+Touch it with a fingertip, or look at it and pinch, and everyone stands in rows over the window's top; pinch one, or
+look at one and pinch, to play as them. In a diorama the button stands on the table on your left. On every headset
+it's also Options › Graphics › Character.
+- Each is their natural size: Bowser towers over where Mario would be, a Goomba is knee-high.
+- They move as Mario does (his moves, his reach, what can hurt him), with their own walk, run, jump and attack
+  animations. Those with no legs (Thwomp, Chain Chomp, the Piranha Plant) hop along instead, leaning into it.
+- Each jumps to suit their build, as a share of Mario's jump: a Goomba's is stubby (40%), a Bob-omb's or a Bully's
+  half, Bowser's 70%, Toad's, Peach's, Yoshi's and a Koopa's the same as his, Ukiki's higher (125%). Knockbacks,
+  bounces off enemies and springs stay as they were.
+- Fliers (Hoot, Lakitu, Boo) and swimmers (Cheep Cheep, Unagi, Dorrie) aren't here yet: they'll really fly and
+  swim, later.
+
 **Options on Vision Pro.** The pause menu's options (above) apply as the headset allows; they're kept between runs.
 
 | Option | On Vision Pro |
@@ -507,6 +525,7 @@ build in Xcode.
 | Textures | As on the other headsets: N64, mipmaps, or mipmaps with 2x to 16x anisotropic filtering |
 | Hands | Gloves: Mario's white gloves, following your fingers joint by joint, over your hands wherever the game is (the window, the level, Mario out in your room), your own hands everywhere else. Your own: visionOS draws your hands over everything, as other apps do. Gloves don't show on hands holding Sense controllers |
 | Room | Shown: the room as the game has it, what Mario stands on and bumps into out in it (and on the Mario 128 stage), drawn over it see-through and outlined: floors green, walls orange, ceilings red. For finding the invisible walls a scan left (a curtain, a chair's back, a bit of floor that came out as a slope). Where the scan has a gap in a table or the floor that the headset's plane detection did find (a dark tabletop, a rug in dim light), the plane is laid in, in 5 cm strips, solid for Mario too; and where the scan is lumpy within 2.5 cm of a plane (a rug, a tabletop), it's put flat onto it. What visionOS labels floor, table, seat or bed is smoothed; what it takes for walls is straightened onto the wall's plane (within 3 cm), and where the scan has none of a wall, it's laid in. Hidden by default |
+| Character | Who Mario's played as (Play as anyone, above); also the button past the window's upper right |
 | Forget the room | Wipes every room saved from before (Your room, remembered, below) and starts saving afresh from what's scanned now |
 | Refresh rate, Sharpening | Not in the menu: visionOS sets them itself |
 | Bring Mario back | Out in your room or held: back into the game where he went out (or was picked up) |

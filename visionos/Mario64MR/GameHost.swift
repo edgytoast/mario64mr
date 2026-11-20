@@ -101,6 +101,13 @@ final class GameHost {
         let carryDemo = ProcessInfo.processInfo.arguments.contains("-carry")
         let cartDemo = ProcessInfo.processInfo.arguments.contains("-cart")
         #endif
+        #if DEBUG
+        // (-character <n>: played as them from the start, to see them without the button)
+        if let i = CommandLine.arguments.firstIndex(of: "-character"), i + 1 < CommandLine.arguments.count,
+           let n = Int32(CommandLine.arguments[i + 1]) {
+            _ = sm64unity_character(n)
+        }
+        #endif
         let carrier = MarioCarrier()
         let padReader = PadReader()
         let controllerTilt = ControllerTilt()
@@ -135,6 +142,14 @@ final class GameHost {
                 sm64unity_chest(1, c.at.x, c.at.y, c.at.z, c.yaw, c.lid, c.scale)
             } else {
                 sm64unity_chest(0, 0, 0, 0, 0, 0, 1)
+            }
+            // The character button's figures, the game's own models, drawn by the game where the room has them; and who
+            // was picked from it
+            let figures = room.on ? room.figures : []
+            figures.withUnsafeBufferPointer { sm64unity_figures($0.baseAddress, Int32($0.count / 6)) }
+            if let pick = room.characterPick {
+                _ = sm64unity_character(pick)
+                self.room.update { $0.characterPick = nil }
             }
             // (a diorama is seen whole: nothing left out for being far from Mario)
             sm64unity_draw_far(room.on && room.geometry?.diorama == true ? 1 : 0)
@@ -185,7 +200,8 @@ final class GameHost {
             if cartDemo, stage == 2 || stage == 4, frame % 90 < 3 { pad.buttons |= GamePad.start }
             #endif
             let spawnable = stage == 3 ? sm64unity_spawn_available() : 0
-            self.room.update { $0.stage = stage; $0.spawnable = spawnable }
+            let character = sm64unity_character(-1)
+            self.room.update { $0.stage = stage; $0.spawnable = spawnable; if $0.characterPick == nil { $0.character = character } }
             // A diorama: the stick moves Mario the way you look (not the way the game camera does)
             if room.on, let forward = room.dioramaForward {
                 Self.turnStick(&pad, toward: forward)

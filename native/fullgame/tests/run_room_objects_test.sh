@@ -2,7 +2,7 @@
 # Builds the game library on this Mac (no host: CC=cc, a plain shared library) from a scratch copy of the sm64ex
 # checkout, patched as install_mario64mr.py patches it, and runs room_objects_test.c against it (or another test in
 # this folder: TEST=spawn_test).
-#   [TEST=spawn_test] run_room_objects_test.sh <scratch dir> [Mario64MRData-work] [base.zip]
+#   [TEST=spawn_test] [TEST_ARGS=...] run_room_objects_test.sh <scratch dir> [Mario64MRData-work] [base.zip]
 set -e -o pipefail
 TEST=${TEST:-room_objects_test}
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -34,4 +34,4 @@ python3 -c "import sys, shutil; sys.path.insert(0, '$HERE/..'); import stage_gen
 for src, name in stage_gen.pictures('$SCRATCH/sm64ex'):
     out = Path('$SCRATCH/save/res') / name; out.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(src, out)"
 cd "$SCRATCH/save"
-"$SCRATCH/$TEST" "$SCRATCH/save" 2>&1 | grep -v "texture format"
+"$SCRATCH/$TEST" "$SCRATCH/save" $TEST_ARGS 2>&1 | grep -v "texture format"

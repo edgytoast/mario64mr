@@ -22,6 +22,7 @@ final class GameOptions {
         case handCheats  // ...and what your hands do in the game, a bit each
         case roomMesh    // Room: the room's surfaces as the game has them, drawn over it (1)
         case forgetRoom  // Forget the room: counts the presses
+        case character   // Character: who Mario's played as (0 Mario; unity_character.inc.h's, in its order)
     }
 
     /// What the room's renderer applies

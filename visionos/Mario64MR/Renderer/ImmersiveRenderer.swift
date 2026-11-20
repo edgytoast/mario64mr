@@ -79,6 +79,8 @@ final class ImmersiveRenderer: @unchecked Sendable {
     private let latestRoom = OSAllocatedUnfairLock<RoomMesh?>(uncheckedState: nil)
     /// The treasure chest by the window, and what was taken out of it this frame
     private let chest = TreasureChest()
+    /// Who Mario's played as, by the window's other corner
+    private let characters = CharacterButton()
     /// (the simulator's stand-in room's planes)
     private var standInPlanes: [RoomPlane] = []
     private var lastTime: TimeInterval?
@@ -177,7 +179,7 @@ final class ImmersiveRenderer: @unchecked Sendable {
             let width = diorama != nil ? cartridge.map { $0.window.halfSize.x * 2 } : nil
             link.update { $0.reopenWidth = width }
             link.update { $0.mario128 = false; $0.stagePlace = nil }
-            link.update { $0.on = false; $0.head = nil; $0.facing = nil; $0.debugRelease = nil; $0.geometry = nil; $0.hands = []; $0.picks = []; $0.chest = nil }
+            link.update { $0.on = false; $0.head = nil; $0.facing = nil; $0.debugRelease = nil; $0.geometry = nil; $0.hands = []; $0.picks = []; $0.chest = nil; $0.figures = [] }
             link.onClose?()
             tracking.cancel()
             session.stop()
@@ -295,6 +297,9 @@ final class ImmersiveRenderer: @unchecked Sendable {
         if ProcessInfo.processInfo.arguments.contains("-chest") {
             (hands, gazes) = scriptedChestInput(time, stage: link.current.stage, eye: eyePosition)
         }
+        if ProcessInfo.processInfo.arguments.contains("-characters") {
+            (hands, gazes) = scriptedCharacterInput(time, stage: link.current.stage, eye: eyePosition)
+        }
         #endif
         let dt = Float(lastTime.map { time - $0 } ?? 0)
         lastTime = time
@@ -310,12 +315,21 @@ final class ImmersiveRenderer: @unchecked Sendable {
         gazes.removeAll { taken.usedGazes.contains($0.id) }
         let picks = taken.picks
         let chestPose = chest.gamePose
+        // The character button by the window's upper right, or beside a diorama's base on your left
+        characters.current = Int(link.current.character)
+        // (as the chest: once Mario's to play, not through the intro's letter)
+        let showCharacters = cartridge.isOpen && stage == 3 && gameFrame?.title == nil && chest.spawnable != 0
+        if !showCharacters, characters.isOpen { characters.close() }
+        let chosen = characters.update(window: cartridge.window, diorama: diorama?.center, show: showCharacters,
+                                       hands: hands, gazes: gazes, eye: eyePosition, time: time, dt: dt)
+        gazes.removeAll { chosen.usedGazes.contains($0.id) }
+        let figures = characters.gameFigures
         // Held by its lower part over a table (or the floor): the circle shows where it would go down
         let low = cartridge.heldLow
         let circle = low.flatMap { Self.circle(under: $0.bottom, planes: planes) }
         // (a pinch that began on one of the chest's tiles isn't the window's)
         var windowHands = hands
-        for i in windowHands.indices where i < 2 && chest.claimed[i] { windowHands[i].pinching = false }
+        for i in windowHands.indices where i < 2 && (chest.claimed[i] || characters.claimed[i]) { windowHands[i].pinching = false }
         cartridge.update(hands: windowHands, gazes: gazes, eye: eyePosition, planes: planes, floor: min(0, head.columns.3.y - 1.5),
                          dt: dt, controls: controls)
         if let low, let circle, stage == 3, let gameFrame, !cartridge.holding.contains(low.hand),
@@ -337,6 +351,7 @@ final class ImmersiveRenderer: @unchecked Sendable {
             }
             // (hands are for the base, not the game; but one holding what it took out of the chest, for the game)
             for i in hands.indices where !(i < 2 && chest.claimed[i]) { hands[i].pinching = false }
+            for i in hands.indices where i < 2 && characters.claimed[i] { hands[i].pinching = false }
         }
         for i in cartridge.holding where i < hands.count { hands[i].pinching = false }
         let placement = cartridge.window
@@ -395,7 +410,8 @@ final class ImmersiveRenderer: @unchecked Sendable {
             $0.head = SIMD3(headInView.x, headInView.y, headInView.z); $0.up = up
             $0.facing = SIMD2(levelBack.x, levelBack.z)
             $0.geometry = geometry; $0.hands = hands; $0.dioramaForward = dioramaForward; $0.busy = busy
-            $0.picks += picks; $0.chest = chestPose
+            $0.picks += picks; $0.chest = chestPose; $0.figures = figures
+            if let pick = chosen.pick { $0.characterPick = Int32(pick); $0.character = Int32(pick) }
         }
 
         let actorFromClip = { (draw: GameFrame.Draw) -> simd_float4x4 in
@@ -413,6 +429,7 @@ final class ImmersiveRenderer: @unchecked Sendable {
         }
         for (slot, drawable) in drawables.enumerated() {
             let trackingAreas = props.chestTrackingAreas(chest, drawable: drawable)
+                + props.characterTrackingAreas(characters, drawable: drawable)
             for (index, view) in drawable.views.enumerated() {
                 let roomFromEye = head * view.transform
                 let eye = GameRenderer.RoomEye(
@@ -461,6 +478,7 @@ final class ImmersiveRenderer: @unchecked Sendable {
                 // show), so whatever came after them (Mario out in the room) would paint over
                 // their soft edges
                 props.encodeChest(chest, into: encoder, eye: eye)
+                props.encodeCharacters(characters, into: encoder, eye: eye)
                 if diorama == nil, cartridge.isOpen {
                     props.encodeHandle(placement, held: !cartridge.holding.isEmpty, into: encoder, eye: eye)
                 }
@@ -574,6 +592,33 @@ final class ImmersiveRenderer: @unchecked Sendable {
             return ([HandState(), hand(p, pinching: pinching)], gaze)
         }
         return ([], nil)
+    }
+
+    /// With -characters (and -demo, into Castle Grounds): 2 s after Mario can play, a look and a pinch open the character
+    /// button; 6 s later, another plays as Peach
+    private var charactersSince: TimeInterval?
+    private var charactersGazed = Set<Int>()
+
+    private func scriptedCharacterInput(_ time: TimeInterval, stage: Int32, eye: SIMD3<Float>) -> ([HandState], [GazePinch]) {
+        if charactersSince == nil {
+            guard stage == 3, characters.visible else { return ([], []) }
+            charactersSince = time
+        }
+        let s = time - charactersSince!
+        let peach = 4
+        for (at, target) in [(2.0, -1), (8.0, peach)] where s > at && s < at + 0.3 {
+            let m = target < 0 ? characters.buttonModel : characters.cellModel(target)
+            guard let m else { break }
+            let to = SIMD3<Float>(m.columns.3.x, m.columns.3.y, m.columns.3.z)
+            let p = eye + SIMD3(0.15, -0.45, -0.25)
+            var h = HandState(tracked: true)
+            h.pinch = p; h.reach = p; h.pinching = true
+            let id = 4_000_000 + Int(at * 10)
+            let gaze = GazePinch(id: id, began: charactersGazed.insert(id).inserted, origin: eye,
+                                 direction: simd_normalize(to - eye), hand: 1, position: p)
+            return ([HandState(), h], [gaze])
+        }
+        return ([], [])
     }
 
     /// With -chest (and -demo, into Castle Grounds): 2 s after Mario can play, a fingertip touches the treasure chest open;
@@ -913,7 +958,7 @@ extension ImmersiveRenderer {
         link.update {
             $0.head = SIMD3(headInView.x, headInView.y, headInView.z); $0.up = up
             $0.facing = SIMD2(levelBack.x, levelBack.z)
-            $0.geometry = geometry; $0.hands = []; $0.dioramaForward = forward; $0.busy = []; $0.chest = nil
+            $0.geometry = geometry; $0.hands = []; $0.dioramaForward = forward; $0.busy = []; $0.chest = nil; $0.figures = []
         }
 
         let mesh = roomMesh.withLockUnchecked { $0 }
@@ -1012,6 +1057,11 @@ final class RoomLink: @unchecked Sendable {
         var spawnable: UInt32 = 0
         /// The chest for the game to draw in the room (the game's own), when it's shown
         var chest: ChestPose?
+        /// The character button's figures for the game to draw in the room (CharacterButton.gameFigures); who was
+        /// picked, for the game to play as (it takes it); and (from the game) who's played as
+        var figures: [Float] = []
+        var characterPick: Int32?
+        var character: Int32 = 0
         /// Mario 128 in your room (the flat window's button, as the room opens): the game begins it, and ends it as
         /// the room closes
         var mario128 = false

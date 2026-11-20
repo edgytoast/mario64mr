@@ -66,7 +66,47 @@ MR_STRINGS = """
 #define TEXT_MR_HAND_SQUASH  _("Hands squash")
 #define TEXT_MR_HAND_PICK_UP _("Hands pick up enemies")
 #define TEXT_MR_CHEST        _("Treasure chest")
+#define TEXT_MR_CHARACTER    _("Character")
 """
+
+# Who you can play as (unity_character.inc.h's unity_characters, in its order: prepare checks they agree)
+CHARACTERS = [
+    "Mario",
+    "Goomba",
+    "Bob-omb",
+    "Toad",
+    "Peach",
+    "Yoshi",
+    "Koopa",
+    "Ukiki",
+    "Tuxie",
+    "Big Penguin",
+    "Chuckya",
+    "Bully",
+    "Chill Bully",
+    "King Bob-omb",
+    "Bob-omb Buddy",
+    "Spindrift",
+    "Monty Mole",
+    "Mips",
+    "Moneybag",
+    "Scuttlebug",
+    "Heave-Ho",
+    "Mr. Blizzard",
+    "Bowser",
+    "Whomp",
+    "King Whomp",
+    "Thwomp",
+    "Chain Chomp",
+    "Piranha Plant",
+]
+
+
+def character_strings():
+    """The Character option's choices, for the options menu: their names, and the list of them"""
+    names = ", ".join('{ _("%s") }' % name for name in CHARACTERS)
+    choices = ", ".join("mrCharacterStr[%d]" % i for i in range(len(CHARACTERS)))
+    return "#define TEXT_MR_CHARACTERS %s\n#define MR_CHARACTER_CHOICES %s\n" % (names, choices)
 
 
 def replace_once(text, old, new):
@@ -265,10 +305,29 @@ def prepare(root, rom, sixty=True, external_data=True):
     # An extra Mario's model reads its own body state (unity_marios.inc.h, unity_marios_body)
     graph = replace_once(graph, 'static void geo_process_object(struct Object *node) {\n',
                          'extern void unity_marios_body(struct Object *o, int begin);\n'
+                         'extern int unity_character_draw(struct Object *node, void (*process)(struct Object *));\n'
                          'static void geo_process_object_unity(struct Object *node);\n'
                          'static void geo_process_object(struct Object *node) {\n'
-                         '    unity_marios_body(node, 1);\n    geo_process_object_unity(node);\n    unity_marios_body(node, 0);\n}\n'
+                         '    unity_marios_body(node, 1);\n'
+                         '    if (!unity_character_draw(node, geo_process_object_unity)) geo_process_object_unity(node);\n'
+                         '    unity_marios_body(node, 0);\n}\n'
                          'static void geo_process_object_unity(struct Object *node) {\n')
+    # Mario played as another character (unity_character.inc.h): his own model drawn first with nothing kept (bar
+    # what he holds), for what's worked out from his skeleton
+    graph = replace_once(graph, 'static void geo_append_display_list2(void *displayList, void *displayListInterpolated, s16 layer) {\n',
+                         'extern int unity_character_drop;\n'
+                         'static void geo_append_display_list2(void *displayList, void *displayListInterpolated, s16 layer) {\n'
+                         '    if (unity_character_drop && !(unity_character_drop == 2 && unity_shadow_tag)) return;\n')
+    # (a character figure of Mario holds nothing: unity_character.inc.h, unity_figure)
+    graph = replace_once(graph, '    if (node->objNode != NULL && node->objNode->header.gfx.sharedChild != NULL) {\n        s32 hasAnimation',
+                         '    if (node->objNode != NULL && node->objNode->header.gfx.sharedChild != NULL\n'
+                         '        && !unity_figure((struct Object *) gCurGraphNodeObject)) {\n        s32 hasAnimation')
+    graph = replace_once(graph, 'void geo_process_held_object(struct GraphNodeHeldObject *node) {',
+                         'extern int unity_figure(struct Object *o);\nvoid geo_process_held_object(struct GraphNodeHeldObject *node) {')
+    graph = replace_once(graph, '        geo_process_node_and_siblings(node->objNode->header.gfx.sharedChild);\n',
+                         '        { int unityDrop = unity_character_drop; unity_character_drop = 0;\n'
+                         '        geo_process_node_and_siblings(node->objNode->header.gfx.sharedChild);\n'
+                         '        unity_character_drop = unityDrop; }\n')
     graph = replace_once(graph, '        listNode->displayList = displayList;',
                          '        listNode->displayList = displayList;\n        listNode->unityTag = unity_graph_tag(gCurGraphNodeObject, unity_shadow_tag);')
     tag_begin = '                gDisplayListHead->words.w0 = 0xD2000000;\n                (gDisplayListHead++)->words.w1 = currList->unityTag;\n'
@@ -441,6 +500,13 @@ def prepare(root, rom, sixty=True, external_data=True):
                          'extern int unity_marios_is_extra_state(struct MarioState *m);\n'
                          'void set_submerged_cam_preset_and_spawn_bubbles(struct MarioState *m) {\n'
                          '    if (unity_marios_is_extra_state(m)) return;\n')
+    # (each jump as high as the character played as jumps: unity_character.inc.h)
+    mario = replace_once(mario, '            m->vel[1] = 20.0f;\n            break;\n    }\n\n    m->peakHeight = m->pos[1];\n',
+                         '            m->vel[1] = 20.0f;\n            break;\n    }\n\n    unity_character_jump(m, action);\n'
+                         '    m->peakHeight = m->pos[1];\n')
+    mario = replace_once(mario, 'extern void unity_marios_steer(struct MarioState *m);\n',
+                         'extern void unity_marios_steer(struct MarioState *m);\n'
+                         'extern void unity_character_jump(struct MarioState *m, u32 action);\n')
     (root / "src/game/mario.c").write_text(mario)
     camera = original("src/game/camera.c")
     camera = 'extern int unity_camera_frozen(void);\n' + camera
@@ -610,7 +676,7 @@ Gfx *geo_offset_klepto_held_object(""")
                        "    unity_note_sky(background, colorIndex);\n    return init_skybox_display_list(player, background, colorIndex);\n}")
     sky = sky.replace('extern int unity_is_mr(void);\n', 'extern int unity_is_mr(void);\nextern void unity_note_sky(int background, int color);\n', 1)
     (root / "src/game/skybox.c").write_text(sky)
-    surface = original("src/engine/surface_load.c") + '\n#include "pc/unity_room.inc.h"\n#include "pc/unity_hands.inc.h"\n#include "pc/unity_room_objects.inc.h"\n#include "pc/unity_spawn.inc.h"\n#include "pc/unity_chest.inc.h"\n#include "pc/unity_marios.inc.h"\n#include "pc/unity_stage.inc.h"\n'
+    surface = original("src/engine/surface_load.c") + '\n#include "pc/unity_room.inc.h"\n#include "pc/unity_hands.inc.h"\n#include "pc/unity_room_objects.inc.h"\n#include "pc/unity_spawn.inc.h"\n#include "pc/unity_chest.inc.h"\n#include "pc/unity_marios.inc.h"\n#include "pc/unity_stage.inc.h"\n#include "pc/unity_character.inc.h"\n'
     surface = 'extern int unity_draw_far(void);\n' + replace_once(surface, "#ifndef NODRAWINGDISTANCE\n    if (marioDist < gCurrentObject->oDrawingDistance) {",
                                                                "#ifndef NODRAWINGDISTANCE\n    if (unity_draw_far() || marioDist < gCurrentObject->oDrawingDistance) {")
     (root / "src/engine/surface_load.c").write_text(surface)
@@ -626,7 +692,11 @@ Gfx *geo_offset_klepto_held_object(""")
     options = replace_once(options, "        controller_reconfigure(); // rebind using new config values\n        configfile_save(configfile_name());\n", "")
     (root / "src/game/options_menu.c").write_text(options)
     strings = original("include/text_options_strings.h.in")
-    strings = replace_once(strings, "#endif // TEXT_OPTIONS_STRINGS_H", MR_STRINGS + "\n#endif // TEXT_OPTIONS_STRINGS_H")
+    named = re.findall(r'^    \{ "([^"]+)",', (HERE / "unity_character.inc.h").read_text(), re.M)
+    if named != CHARACTERS:
+        raise ValueError(f"unity_character.inc.h's characters {named} aren't patch_sm64ex.py's CHARACTERS {CHARACTERS}")
+    strings = replace_once(strings, "#endif // TEXT_OPTIONS_STRINGS_H",
+                           MR_STRINGS + character_strings() + "\n#endif // TEXT_OPTIONS_STRINGS_H")
     (root / "include/text_options_strings.h.in").write_text(strings)
     # The disc stage: Castle Grounds' area 2 (stage_disc.inc.c, stage_disc_geo.inc.c), through a pipe by where Mario
     # starts outside the castle. The pipe is warp node 0x32 there; it comes out of the stage's own pipe, node 0x0A,
@@ -687,7 +757,7 @@ Gfx *geo_offset_klepto_held_object(""")
     (root / "src/pc/stage_mosaic.inc.h").write_text(stage_gen.mosaic_c())
     for name in ("stage_disc.inc.c", "stage_disc_geo.inc.c"):
         shutil.copy2(HERE / name, root / grounds / "areas/2" / name)
-    for name in ("unity_bridge.h", "unity_bridge.c", "unity_mr.c", "unity_room.inc.h", "unity_hands.inc.h", "unity_room_objects.inc.h", "unity_spawn.inc.h", "unity_chest.inc.h", "unity_marios.inc.h", "unity_stage.inc.h", "unity_options.h", "unity_options.inc.h"):
+    for name in ("unity_bridge.h", "unity_bridge.c", "unity_mr.c", "unity_room.inc.h", "unity_hands.inc.h", "unity_room_objects.inc.h", "unity_spawn.inc.h", "unity_chest.inc.h", "unity_marios.inc.h", "unity_stage.inc.h", "unity_character.inc.h", "unity_options.h", "unity_options.inc.h"):
         shutil.copy2(HERE / name, root / "src/pc" / name)
     (root / "baserom.us.z64").write_bytes(rom)
     # Sequence zero is authored as data-only assembly upstream. Read its exact

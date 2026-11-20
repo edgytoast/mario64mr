@@ -253,6 +253,44 @@ final class RoomProps {
         return areas
     }
 
+    // ---------------------------------------------------------------- The character button
+
+    /// A soft card behind the button's figure, and open, behind each one you can play as: lit up where a hand or a
+    /// look is, gold behind who's played as now (the figures are the game's, drawn by the game in the room:
+    /// CharacterButton.gameFigures)
+    func encodeCharacters(_ button: CharacterButton, into encoder: MTLRenderCommandEncoder, eye: GameRenderer.RoomEye) {
+        guard button.visible else { return }
+        let back = Self.translate(0, 0, -0.012)
+        draw(quad, count: 6, model: button.buttonModel * back, color: SIMD4(0.08, 0.06, 0.12, button.isOpen ? 0.75 : 0.5),
+             texture: pill, flags: SIMD4(0, 0, 0, 1), blend: true, into: encoder, eye: eye)
+        guard button.openness > 0.05 else { return }
+        for c in 0..<button.count {
+            let hover = button.hovered == c
+            guard let model = button.cellModel(c, grow: hover ? 1.12 : 1) else { continue }
+            let card = hover ? SIMD4<Float>(1, 0.85, 0.4, 0.85)
+                : c == button.current ? SIMD4<Float>(0.9, 0.65, 0.2, 0.7) : SIMD4<Float>(0.08, 0.06, 0.12, 0.55)
+            draw(quad, count: 6, model: model * back, color: card * SIMD4(1, 1, 1, button.openness), texture: pill,
+                 flags: SIMD4(0, 0, 0, 1), blend: true, into: encoder, eye: eye)
+        }
+    }
+
+    /// The button and, open, each figure as tracking areas, lit up by the system when you look at them
+    func characterTrackingAreas(_ button: CharacterButton, drawable: LayerRenderer.Drawable) -> [(model: simd_float4x4, value: UInt16)] {
+        guard button.visible else { return [] }
+        var areas: [(simd_float4x4, UInt16)] = []
+        func add(_ id: Int, _ model: simd_float4x4) {
+            let area = drawable.addTrackingArea(identifier: .init(rawValue: UInt64(id)))
+            area.addHoverEffect(.automatic)
+            let value = area.renderValue.rawValue
+            if value != 0 { areas.append((model, value)) }
+        }
+        add(1999, button.buttonModel)
+        if button.openness > 0.6 {
+            for c in 0..<button.count { if let model = button.cellModel(c) { add(2000 + c, model) } }
+        }
+        return areas
+    }
+
     func encodeTrackingAreas(_ areas: [(model: simd_float4x4, value: UInt16)], format: MTLPixelFormat,
                              into encoder: MTLRenderCommandEncoder, eye: GameRenderer.RoomEye) {
         guard !areas.isEmpty, let pipeline = trackingPipeline(format) else { return }

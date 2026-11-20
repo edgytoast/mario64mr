@@ -63,6 +63,12 @@ int sm64unity_spawn_held(int kind, int in_room, float x, float y, float z);
 int sm64unity_spawn_near_mario(int kind);
 // (unity_chest.inc.h: the chest itself, the game's own, drawn in the room; room game units, radians)
 void sm64unity_chest(int show, float x, float y, float z, float yaw, float lid, float scale);
+// (unity_character.inc.h: who Mario's played as (a number out of range leaves it), how many there are, each one's
+// name; and the character button's figures, 6 floats each: who, feet x y z (room game units), yaw (radians), height)
+int sm64unity_character(int which);
+int sm64unity_character_count(void);
+const char *sm64unity_character_name(int which);
+void sm64unity_figures(const float *poses, int count);
 // (unity_stage.inc.h: the disc stage's tilt, from the controller's lean, as the stick is; is it on (D-pad up))
 void sm64unity_stage_tilt(float forward, float right);
 int sm64unity_stage_tilting(void);

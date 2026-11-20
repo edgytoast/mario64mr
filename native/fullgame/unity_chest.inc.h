@@ -42,7 +42,9 @@ int unity_chest_part(struct Object *o) {
 }
 
 /* At the start of the objects' frame (unity_spawned_frame): made, moved or gone */
+static void unity_figures_frame(void); /* (unity_character.inc.h: the host's character figures) */
 static void unity_chest_frame(void) {
+    unity_figures_frame();
     for (int part = 0; part < 2; part++) {
         struct Object *o = unity_chest_parts[part];
         if (!unity_chest_alive(o, part)) o = unity_chest_parts[part] = NULL;
