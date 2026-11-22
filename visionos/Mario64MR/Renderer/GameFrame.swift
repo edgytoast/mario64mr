@@ -60,6 +60,10 @@ struct GameFrame {
     /// A menu or dialog up (sm64unity_menu): the pause menu, the options, someone's words. A diorama shows the
     /// game's flat picture then, on a panel over it
     var menu = false
+    /// The game's stage as it drew this frame (sm64unity_stage: 3 a level, 4 the star select), and the level and
+    /// area (sm64unity_area): a diorama goes on through the star select, and starts again on Mario in another
+    var stage: Int32 = 0
+    var area: Int32 = 0
 }
 
 extension GameFrame {
@@ -138,6 +142,8 @@ final class GameFrameMaker {
         var frame = GameFrame(vertices: buffer, draws: draws, camera: camera, marioOutside: sm64unity_carry_mode() >= 2,
                               objectsOutside: draws.contains { $0.tag == 4 || $0.tag == 5 }, size: size, number: number)
         frame.menu = sm64unity_menu() != 0
+        frame.stage = sm64unity_stage()
+        frame.area = sm64unity_area()
         return frame
     }
 

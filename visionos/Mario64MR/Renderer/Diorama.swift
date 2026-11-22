@@ -10,7 +10,9 @@ import simd
 /// - Pinch while looking at it (from anywhere), or pinch its base: with one hand it moves with the hand, up and down
 ///   too; with two it turns (about the level's middle) and scales. The camera stick turns it (left / right) and zooms
 ///   it (up / down); clicked in (R3), it brings Mario back to the base's centre, and from then on it turns about
-///   there. The move stick clicked in (L3) steps its zoom: smallest, middle, largest, and round again. It ends with the room (the Digital Crown), or on leaving the course.
+///   there. The move stick clicked in (L3) steps its zoom: smallest, middle, largest, and round again. It ends with the room (the Digital Crown), or on leaving the game for its title or file select.
+/// - It goes on through the star select (on a panel, the level gone meanwhile) and into the next course, and from
+///   level to level and area to area, each rising out of the base again with Mario at its centre (newLevel).
 final class Diorama {
     /// The base's radius, metres (the same whatever the diorama's scale)
     static let radius: Float = 0.25
@@ -68,6 +70,17 @@ final class Diorama {
         let place = simd_float4x4(SIMD4(1, 0, 0, 0), SIMD4(0, 1, 0, 0), SIMD4(0, 0, 1, 0),
                                   SIMD4(center.x, center.y + lift, center.z, 1))
         return place * rotate * simd_float4x4(diagonal: SIMD4(s, s, s, 1)) * toAnchor
+    }
+
+    /// Another level or area (into a course, back to the castle, through a door): it rises out of the base again,
+    /// turned and sized as it was, Mario on the base's centre and his height where it was kept, turning about the
+    /// level's middle
+    func newLevel(mario: SIMD3<Float>, levelCenter: SIMD2<Float>?) {
+        anchor = SIMD2(mario.x, mario.z)
+        pivot = levelCenter ?? anchor
+        followY = mario.y
+        appear = 0
+        recentering = 0
     }
 
     /// Your forward (where you look, flattened) in the game's world: the stick moves Mario that way

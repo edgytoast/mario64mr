@@ -73,6 +73,8 @@ final class ImmersiveRenderer: @unchecked Sendable {
     private var menuPicture: (color: MTLTexture, depth: MTLTexture)?
     private var menuPictureOf: (number: UInt32, vertices: ObjectIdentifier?, anisotropy: Int)?
     private var menuPanelAt: simd_float4x4?
+    /// The level and area the diorama shows (sm64unity_area): another, and it starts again on Mario
+    private var dioramaArea: Int32?
     /// Mario 128 in your room, opened for it (RoomLink.mario128): no cartridge nor window, the stage on your table
     private var mario128Mode = false
     private var mario128: Mario128Stage?
@@ -342,17 +344,27 @@ final class ImmersiveRenderer: @unchecked Sendable {
             // Let go over it: the level rises out of it
             diorama = Diorama(center: circle, eye: eyePosition, camera: gameFrame.camera, mario: gameFrame.mario,
                               levelCenter: gameFrame.levelCenter())
+            dioramaArea = gameFrame.area
             cartridge.enterDiorama()
         }
         if let diorama {
             let width = cartridge.window.halfSize.x * 2
             diorama.update(hands: windowHands, gazes: gazes, cameraStick: GamePad.cameraStick(),
                            recenter: GamePad.cameraStickPressed(), cycleZoom: GamePad.moveStickPressed(), mario: gameFrame?.mario, dt: dt, controls: controls)
-            if stage != 3 {  // (left the course: the window back, standing on the base)
+            // (as the frame was drawn: the stage the renderer's told of comes a few ticks late, and the star select's
+            // first frames would be drawn as the level)
+            let frameStage = gameFrame?.stage ?? stage
+            if frameStage != 3 && frameStage != 4 {  // (left the game for its title or file select: the window back, standing on the base)
                 let h = cartridge.window.halfSize.y
                 cartridge.leaveDiorama(RoomPlacement(center: diorama.center + SIMD3(0, h + 0.05, 0),
                                                      facing: eyePosition, width: width), hand: nil, grip: .zero)
                 self.diorama = nil
+                dioramaArea = nil
+            } else if frameStage == 3, let gameFrame, let mario = gameFrame.mario, gameFrame.area != dioramaArea {
+                // Another level or area (out of the star select into a course, back to the castle, through a door):
+                // it rises again, on Mario
+                diorama.newLevel(mario: mario, levelCenter: gameFrame.levelCenter())
+                dioramaArea = gameFrame.area
             }
             // (hands are for the base, not the game; but one holding what it took out of the chest, for the game)
             for i in hands.indices where !(i < 2 && chest.claimed[i]) { hands[i].pinching = false }
@@ -368,9 +380,12 @@ final class ImmersiveRenderer: @unchecked Sendable {
         let camera = gameFrame?.camera ?? matrix_identity_float4x4
         let roomFromWorld = diorama?.roomFromWorld()
         // A menu up in a diorama (the pause menu, the options, someone's words): the game's flat picture of it on a
-        // panel 40 cm wide, 60 cm away where you were looking as it came up, a little below your eyes, facing you
+        // panel 40 cm wide, 60 cm away where you were looking as it came up, a little below your eyes, facing you.
+        // The star select too, all of it (its stars are in perspective), the level gone meanwhile
+        let starSelect = diorama != nil && gameFrame?.stage == 4
         var menuPanel: (picture: MTLTexture, model: simd_float4x4)?
-        if diorama != nil, let gameFrame, gameFrame.menu, let picture = renderMenuPicture(gameFrame, commands: commands) {
+        if diorama != nil, let gameFrame, gameFrame.menu || starSelect,
+           let picture = renderMenuPicture(gameFrame, whole: starSelect, commands: commands) {
             if menuPanelAt == nil {
                 var look = -SIMD3(head.columns.2.x, 0, head.columns.2.z)
                 look = simd_length(look) > 1e-4 ? simd_normalize(look) : SIMD3(0, 0, -1)
@@ -466,7 +481,7 @@ final class ImmersiveRenderer: @unchecked Sendable {
                 // room. Closed: the cartridge.
                 // Then the room's surfaces into depth and Mario, if he's out in the room, hidden by them
                 if let diorama, let roomFromWorld {
-                    if let gameFrame {
+                    if let gameFrame, !starSelect {
                         game.encodeDiorama(gameFrame, into: encoder, eye: eye, roomFromWorld: roomFromWorld,
                                            table: diorama.table, xScale: xScale)
                         // (and the treasure chest beside it: the game's, in the room)
@@ -808,9 +823,9 @@ final class ImmersiveRenderer: @unchecked Sendable {
         return picture
     }
 
-    /// The game's flat picture of its HUD, menus and dialogs alone (a menu up in a diorama), on a dark ground, into
-    /// a texture 1280 wide
-    private func renderMenuPicture(_ frame: GameFrame, commands: MTLCommandBuffer) -> MTLTexture? {
+    /// The game's flat picture of its HUD, menus and dialogs alone (a menu up in a diorama), or `whole` all of it (the
+    /// star select), on a dark ground, into a texture 1280 wide
+    private func renderMenuPicture(_ frame: GameFrame, whole: Bool = false, commands: MTLCommandBuffer) -> MTLTexture? {
         let width = 1280, height = max(1, Int(Float(width) * Float(frame.size.y) / Float(max(frame.size.x, 1))))
         if menuPicture.map({ $0.color.width != width || $0.color.height != height }) ?? true {
             func make(_ format: MTLPixelFormat) -> MTLTexture? {
@@ -839,7 +854,7 @@ final class ImmersiveRenderer: @unchecked Sendable {
         pass.depthAttachment.storeAction = .dontCare
         guard let encoder = commands.makeRenderCommandEncoder(descriptor: pass) else { return nil }
         flat.anisotropy = game.anisotropy
-        flat.encode(frame, into: encoder, target: SIMD2(Double(width), Double(height)), screenOnly: true)
+        flat.encode(frame, into: encoder, target: SIMD2(Double(width), Double(height)), screenOnly: !whole)
         encoder.endEncoding()
         menuPictureOf = of
         return picture.color

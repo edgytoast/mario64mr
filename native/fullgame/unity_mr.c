@@ -87,6 +87,9 @@ void unity_viewer(Vec3f out) {
 extern s16 gMenuMode, gDialogID;
 extern u8 optmenu_open;
 EXPORT int sm64unity_menu(void) { return gMenuMode != -1 || gDialogID != -1 || optmenu_open; }
+/* The level and area drawn (level * 16 + area): a diorama that goes on through the star select and into the
+ * next course starts again on Mario when it changes */
+EXPORT int sm64unity_area(void) { return gCurrLevelNum * 16 + gCurrAreaIndex; }
 
 /* Graphics › Diorama walls. A diorama is seen from outside, and from above: walls between you and the rooms hide
  * them. In MR the game's culling is off (gfx_pc.c: it would cull from the game camera), so each triangle is checked
@@ -98,6 +101,7 @@ EXPORT int sm64unity_menu(void) { return gMenuMode != -1 || gDialogID != -1 || o
 #define CUTAWAY_RADIUS 200.f  /* (how far round the way to Mario a wall goes: about Mario's height and more) */
 #define CUTAWAY_STEEP 0.5f    /* (a wall: its face within 60 degrees of level) */
 extern int unity_in_diorama(void);
+extern int sm64unity_stage(void);
 extern int unity_drawing_object(void);
 extern const float *unity_camera_view(void);
 int unity_mario_outside(void);
@@ -139,7 +143,9 @@ static float triangle_distance2(const float *p, const float *a, const float *b, 
     return dot3(q, q);
 }
 int unity_cutaway(const float *a, const float *b, const float *c, int cullsBack, int perspective) {
-    if (!perspective || !billboard_eye || !unity_in_diorama() || !gUnityOptions[UNITY_OPT_DIORAMA_WALLS]) return 0;
+    /* (in a level: not the star select, drawn flat on a panel from the game camera) */
+    if (!perspective || !billboard_eye || !unity_in_diorama() || !gUnityOptions[UNITY_OPT_DIORAMA_WALLS]
+        || sm64unity_stage() != 3) return 0;
     const float *eye = billboard_at;
     float ab[3], ac[3], n[3], toEye[3];
     sub3(ab, b, a); sub3(ac, c, a); sub3(toEye, eye, a);
