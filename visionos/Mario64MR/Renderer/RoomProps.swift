@@ -25,13 +25,15 @@ final class RoomProps {
     private let device: MTLDevice
     private let library: MTLLibrary
     private let colorFormat: MTLPixelFormat, depthFormat: MTLPixelFormat
-    /// The pipelines (opaque, blended, title opaque, title blended, gloves, the window's picture) by sample count
+    /// The pipelines (opaque, blended, title opaque, title blended, gloves, the window's picture, the menu's panel)
+    /// by sample count
     private var pipelineSets: [Int: [MTLRenderPipelineState]] = [:]
     /// The room's MSAA samples (the options' anti-aliasing): the pipelines drawn with
     var sampleCount = 1
     private let depthWrite: MTLDepthStencilState
     private let depthTestOnly: MTLDepthStencilState
     private let depthOff: MTLDepthStencilState
+    private let depthOver: MTLDepthStencilState  // (not tested, written: over whatever's there)
     private let quad: MTLBuffer
     /// Mario's gloves (left, right), if they loaded
     private let gloves: [GloveMesh]?
@@ -61,10 +63,11 @@ final class RoomProps {
             return device.makeDepthStencilState(descriptor: d)
         }
         guard let depthWrite = depth(test: true, write: true), let depthTestOnly = depth(test: true, write: false),
-              let depthOff = depth(test: false, write: false),
+              let depthOff = depth(test: false, write: false), let depthOver = depth(test: false, write: true),
               let quad = device.makeBuffer(bytes: Self.quadVertices, length: Self.quadVertices.count * 4)
         else { print("Mario 64 MR: the room's props didn't build"); return nil }
         (self.depthWrite, self.depthTestOnly, self.depthOff, self.quad) = (depthWrite, depthTestOnly, depthOff, quad)
+        self.depthOver = depthOver
         let gloves = ["LeftGlove", "RightGlove"].enumerated().compactMap { side, name in
             Bundle.main.url(forResource: name, withExtension: "glove")
                 .flatMap { GloveMesh(device: device, url: $0, right: side == 1) }
@@ -139,6 +142,25 @@ final class RoomProps {
         encoder.setFragmentBytes(&n, length: 4, index: 3)
         encoder.setFragmentTexture(picture, index: 0)
         encoder.setFragmentTexture(depth, index: 1)
+        encoder.setFragmentSamplerState(sampler(clamp: (true, true), mirror: (false, false)), index: 0)
+        encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6)
+    }
+
+    /// A menu up in a diorama (GameFrame.menu): the game's flat picture of it (`picture`: the HUD, menus and
+    /// dialogs), on a panel `model` places (a quad 1 m square facing +z, centred), over the level wherever it reaches:
+    /// in the depth buffer, for visionOS to reproject it by
+    func encodeMenuPanel(_ picture: MTLTexture, model: simd_float4x4, into encoder: MTLRenderCommandEncoder,
+                         eye: GameRenderer.RoomEye) {
+        guard let pipelines = pipelines() else { return }
+        encoder.setRenderPipelineState(pipelines[6])
+        encoder.setDepthStencilState(depthOver)
+        encoder.setDepthBias(0, slopeScale: 0, clamp: 0)
+        encoder.setCullMode(.none)
+        var d = PropDraw(model: model, color: SIMD4(1, 1, 1, 1), flags: SIMD4(0, 0, 0, 0)), e = eye
+        encoder.setVertexBuffer(quad, offset: 0, index: 0)
+        encoder.setVertexBytes(&d, length: MemoryLayout<PropDraw>.stride, index: 1)
+        encoder.setVertexBytes(&e, length: MemoryLayout<GameRenderer.RoomEye>.stride, index: 2)
+        encoder.setFragmentTexture(picture, index: 0)
         encoder.setFragmentSamplerState(sampler(clamp: (true, true), mirror: (false, false)), index: 0)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6)
     }
@@ -497,8 +519,9 @@ final class RoomProps {
                    pipeline("title_vertex", "title_fragment", blend: false),
                    pipeline("title_vertex", "title_fragment", blend: true),
                    pipeline("glove_vertex", "glove_fragment", blend: false, overDrawn: true),
-                   pipeline("prop_vertex", "window_picture_fragment", blend: false)].compactMap { $0 }
-        guard set.count == 6 else { return nil }
+                   pipeline("prop_vertex", "window_picture_fragment", blend: false),
+                   pipeline("prop_vertex", "menu_panel_fragment", blend: false)].compactMap { $0 }
+        guard set.count == 7 else { return nil }
         pipelineSets[sampleCount] = set
         return set
     }

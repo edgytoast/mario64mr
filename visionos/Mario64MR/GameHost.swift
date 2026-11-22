@@ -357,6 +357,9 @@ final class GameHost {
         var state = GamePad.State()
         if [300, 450, 600].contains(where: { frame >= $0 && frame < $0 + 3 }) { state.buttons = GamePad.start }
         let released = frame >= 2250 && ProcessInfo.processInfo.arguments.contains("-carry")
+        // (-pause: paused at 90 s, and left so: the pause menu, over the diorama with -diorama)
+        let paused = frame >= 2700 && ProcessInfo.processInfo.arguments.contains("-pause")
+        if paused { if frame < 2703 { state.buttons = GamePad.start }; return state }
         if frame >= 900, !released {
             state.stickY = 80
             state.stickX = Int8(frame / 90 % 2 == 0 ? 30 : -30)

@@ -1,6 +1,8 @@
 /* Headless test of Graphics › Diorama walls (unity_mr.c's unity_cutaway): in a diorama, triangles culled from behind
  * are left out when they face away from your head, and the level's walls between your eyes and Mario are left out;
  * the rest is drawn, and nothing changes with the option off or outside a diorama.
+ * And the pause menu's reported (sm64unity_menu), for the host to show it over a diorama, and the level and area
+ * (sm64unity_area), for a diorama to start again on Mario in another.
  * Run by run_room_objects_test.sh (TEST=cutaway_test). */
 #include <stdio.h>
 #include <stdlib.h>
@@ -29,6 +31,8 @@ const int *sm64unity_tags(void);
 int unity_cutaway(const float *, const float *, const float *, int, int);
 void unity_set_tag(int);
 const float *unity_camera_view(void);
+int sm64unity_menu(void);
+int sm64unity_area(void);
 
 static int failures;
 #define CHECK(c, ...) do { if (c) printf("  ok   " __VA_ARGS__); else { printf("  FAIL " __VA_ARGS__); failures++; } printf("\n"); } while (0)
@@ -133,6 +137,17 @@ int main(int argc, char **argv) {
     printf("  (%d triangles shown, %d cut away; Mario's %d, %d)\n", shown, cut, shownMario, cutMario);
     CHECK(cut > 0 && cut < shown, "fewer triangles drawn with the walls cut away");
     CHECK(cutMario > 0 && cutMario < shownMario, "Mario still drawn, his far side left out");
+
+    printf("Where it is, for a diorama to start again on Mario in another (sm64unity_area):\n");
+    CHECK(sm64unity_area() == LEVEL_CASTLE_GROUNDS * 16 + 1, "Castle Grounds, area 1 (%d)", sm64unity_area());
+
+    printf("The pause menu, for the host to show over a diorama (sm64unity_menu):\n");
+    CHECK(!sm64unity_menu(), "playing: no menu");
+    int menu = 0;
+    for (int i = 0; i < 60 && !menu; i++) { tick(i < 2 ? START_BUTTON : 0); menu = sm64unity_menu(); }
+    CHECK(menu, "START: the pause menu's up");
+    for (int i = 0; i < 60 && menu; i++) { tick(i % 20 < 2 ? START_BUTTON : 0); menu = sm64unity_menu(); }
+    CHECK(!menu, "START again: gone");
 
     printf("%s (%d failures)\n", failures ? "FAILED" : "PASSED", failures);
     return failures != 0;

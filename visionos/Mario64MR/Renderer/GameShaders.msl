@@ -350,6 +350,14 @@ fragment float4 window_picture_fragment(PropVaryings in [[stage_in]], constant R
     return float4(linear * fade, fade);
 }
 
+// The game's flat picture of its HUD, menus and dialogs (a menu up in a diorama), on a panel: opaque, its colours
+// as the game wrote them (as on OpenGL), into linear
+fragment float4 menu_panel_fragment(PropVaryings in [[stage_in]], texture2d<float> picture [[texture(0)]],
+                                    sampler s [[sampler(0)]]) {
+    float3 c = saturate(picture.sample(s, in.uv).rgb);
+    return float4(select(pow((c + 0.055) / 1.055, 2.4), c / 12.92, c <= 0.04045), 1);
+}
+
 // ---------------------------------------------------------------- Mario's gloves over your hands
 // Each hand's glove (GloveMesh: Apple's sample's glove, its shape only), skinned to the tracked hand: each vertex
 // moved by up to four of the glove's 27 joints (their matrices from the bind pose into the room, metres). Drawn as
