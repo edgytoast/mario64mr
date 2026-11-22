@@ -75,6 +75,10 @@ final class ImmersiveRenderer: @unchecked Sendable {
     private var menuPanelAt: simd_float4x4?
     /// The level and area the diorama shows (sm64unity_area): another, and it starts again on Mario
     private var dioramaArea: Int32?
+    /// In a diorama, out of the level (the title, the file select, the star select): the game in a window where you
+    /// were looking as it left the level, as it is without a diorama (your hands on the face, pointing at the menus),
+    /// the diorama waiting on its base meanwhile
+    private var screenWindow: RoomPlacement?
     /// Mario 128 in your room, opened for it (RoomLink.mario128): no cartridge nor window, the stage on your table
     private var mario128Mode = false
     private var mario128: Mario128Stage?
@@ -347,45 +351,47 @@ final class ImmersiveRenderer: @unchecked Sendable {
             dioramaArea = gameFrame.area
             cartridge.enterDiorama()
         }
+        // (the stage as the frame was drawn: the one the renderer's told of comes a few ticks late, and the star
+        // select's first frames would be drawn as the level)
+        let frameStage = gameFrame?.stage ?? stage
         if let diorama {
-            let width = cartridge.window.halfSize.x * 2
-            diorama.update(hands: windowHands, gazes: gazes, cameraStick: GamePad.cameraStick(),
-                           recenter: GamePad.cameraStickPressed(), cycleZoom: GamePad.moveStickPressed(), mario: gameFrame?.mario, dt: dt, controls: controls)
-            // (as the frame was drawn: the stage the renderer's told of comes a few ticks late, and the star select's
-            // first frames would be drawn as the level)
-            let frameStage = gameFrame?.stage ?? stage
-            if frameStage != 3 && frameStage != 4 {  // (left the game for its title or file select: the window back, standing on the base)
-                let h = cartridge.window.halfSize.y
-                cartridge.leaveDiorama(RoomPlacement(center: diorama.center + SIMD3(0, h + 0.05, 0),
-                                                     facing: eyePosition, width: width), hand: nil, grip: .zero)
-                self.diorama = nil
+            if frameStage != 3 {
+                // Out of the level (the title, the file select, the star select): the game in a window where you
+                // look, your hands on it; back in a level, it rises again on Mario
+                if screenWindow == nil { screenWindow = RoomPlacement(facing: head) }
                 dioramaArea = nil
-            } else if frameStage == 3, let gameFrame, let mario = gameFrame.mario, gameFrame.area != dioramaArea {
-                // Another level or area (out of the star select into a course, back to the castle, through a door):
-                // it rises again, on Mario
-                diorama.newLevel(mario: mario, levelCenter: gameFrame.levelCenter())
-                dioramaArea = gameFrame.area
+            } else {
+                screenWindow = nil
+                diorama.update(hands: windowHands, gazes: gazes, cameraStick: GamePad.cameraStick(),
+                               recenter: GamePad.cameraStickPressed(), cycleZoom: GamePad.moveStickPressed(), mario: gameFrame?.mario, dt: dt, controls: controls)
+                if let gameFrame, let mario = gameFrame.mario, gameFrame.area != dioramaArea {
+                    // Another level or area (out of the star select into a course, back to the castle, through a
+                    // door, or into the game from its file select): it rises again, on Mario
+                    diorama.newLevel(mario: mario, levelCenter: gameFrame.levelCenter())
+                    dioramaArea = gameFrame.area
+                }
+                // (hands are for the base, not the game; but one holding what it took out of the chest, for the game)
+                for i in hands.indices where !(i < 2 && chest.claimed[i]) { hands[i].pinching = false }
+                for i in hands.indices where i < 2 && characters.claimed[i] { hands[i].pinching = false }
             }
-            // (hands are for the base, not the game; but one holding what it took out of the chest, for the game)
-            for i in hands.indices where !(i < 2 && chest.claimed[i]) { hands[i].pinching = false }
-            for i in hands.indices where i < 2 && characters.claimed[i] { hands[i].pinching = false }
+        } else {
+            screenWindow = nil
         }
         for i in cartridge.holding where i < hands.count { hands[i].pinching = false }
-        let placement = cartridge.window
+        let windowed = screenWindow != nil
+        let placement = screenWindow ?? cartridge.window
         let w = placement.roomFromWindow.columns.3
         scanner.focus = SIMD3(w.x, w.y, w.z)
 
         let xScale = gameFrame.map { RoomPlacement.xScale($0.size) } ?? 0.75
         let level = gameFrame?.draws.first { $0.kind == .world }?.projection
         let camera = gameFrame?.camera ?? matrix_identity_float4x4
-        let roomFromWorld = diorama?.roomFromWorld()
+        let roomFromWorld = windowed ? nil : diorama?.roomFromWorld()
         // A menu up in a diorama (the pause menu, the options, someone's words): the game's flat picture of it on a
-        // panel 40 cm wide, 60 cm away where you were looking as it came up, a little below your eyes, facing you.
-        // The star select too, all of it (its stars are in perspective), the level gone meanwhile
-        let starSelect = diorama != nil && gameFrame?.stage == 4
+        // panel 40 cm wide, 60 cm away where you were looking as it came up, a little below your eyes, facing you
         var menuPanel: (picture: MTLTexture, model: simd_float4x4)?
-        if diorama != nil, let gameFrame, gameFrame.menu || starSelect,
-           let picture = renderMenuPicture(gameFrame, whole: starSelect, commands: commands) {
+        if diorama != nil, !windowed, let gameFrame, gameFrame.menu,
+           let picture = renderMenuPicture(gameFrame, commands: commands) {
             if menuPanelAt == nil {
                 var look = -SIMD3(head.columns.2.x, 0, head.columns.2.z)
                 look = simd_length(look) > 1e-4 ? simd_normalize(look) : SIMD3(0, 0, -1)
@@ -432,7 +438,7 @@ final class ImmersiveRenderer: @unchecked Sendable {
         // Billboards turn to the head, in the game camera's view space (sm64unity_billboards, next tick)
         let headInView = viewFromRoom * head.columns.3
         let geometry = RoomGeometry(roomFromView: roomFromView, windowFromRoom: placement.roomFromWindow.inverse,
-                                    halfSize: placement.halfSize, open: cartridge.isOpen, diorama: diorama != nil,
+                                    halfSize: placement.halfSize, open: cartridge.isOpen || windowed, diorama: diorama != nil && !windowed,
                                     startLabel: placement.startLabel, worldFromRoom: roomFromWorld?.inverse)
         // The way back towards you from where you look, level (the stick, out in the room: sm64unity_room_facing).
         // Looking down, the head's up points ahead, and looking up, behind
@@ -441,7 +447,7 @@ final class ImmersiveRenderer: @unchecked Sendable {
         let lookForward = -SIMD3(head.columns.2.x, head.columns.2.y, head.columns.2.z)
         // (the controllers holding something: their sticks and triggers aren't the game's)
         let busy = cartridge.holding.union(diorama?.holding ?? []).intersection(controls.keys)
-        let dioramaForward = diorama?.forwardInWorld(eyeForward: lookForward)
+        let dioramaForward = windowed ? nil : diorama?.forwardInWorld(eyeForward: lookForward)
         link.update { [hands] in
             $0.head = SIMD3(headInView.x, headInView.y, headInView.z); $0.up = up
             $0.facing = SIMD2(levelBack.x, levelBack.z)
@@ -481,7 +487,7 @@ final class ImmersiveRenderer: @unchecked Sendable {
                 // room. Closed: the cartridge.
                 // Then the room's surfaces into depth and Mario, if he's out in the room, hidden by them
                 if let diorama, let roomFromWorld {
-                    if let gameFrame, !starSelect {
+                    if let gameFrame {
                         game.encodeDiorama(gameFrame, into: encoder, eye: eye, roomFromWorld: roomFromWorld,
                                            table: diorama.table, xScale: xScale)
                         // (and the treasure chest beside it: the game's, in the room)
@@ -490,7 +496,7 @@ final class ImmersiveRenderer: @unchecked Sendable {
                                             roomFromClip: roomFromClip, actorFromClip: actorFromClip)
                         }
                     }
-                } else if cartridge.isOpen {
+                } else if cartridge.isOpen || windowed {  // (the window, or a diorama's out of the level)
                     if let gameFrame, let title = gameFrame.title {
                         props.encodeTitle(title, window: placement, time: time - (startTime ?? 0), into: encoder, eye: eye)
                     } else if let gameFrame {
@@ -823,9 +829,9 @@ final class ImmersiveRenderer: @unchecked Sendable {
         return picture
     }
 
-    /// The game's flat picture of its HUD, menus and dialogs alone (a menu up in a diorama), or `whole` all of it (the
-    /// star select), on a dark ground, into a texture 1280 wide
-    private func renderMenuPicture(_ frame: GameFrame, whole: Bool = false, commands: MTLCommandBuffer) -> MTLTexture? {
+    /// The game's flat picture of its HUD, menus and dialogs alone (a menu up in a diorama), on a dark ground, into
+    /// a texture 1280 wide
+    private func renderMenuPicture(_ frame: GameFrame, commands: MTLCommandBuffer) -> MTLTexture? {
         let width = 1280, height = max(1, Int(Float(width) * Float(frame.size.y) / Float(max(frame.size.x, 1))))
         if menuPicture.map({ $0.color.width != width || $0.color.height != height }) ?? true {
             func make(_ format: MTLPixelFormat) -> MTLTexture? {
@@ -854,7 +860,7 @@ final class ImmersiveRenderer: @unchecked Sendable {
         pass.depthAttachment.storeAction = .dontCare
         guard let encoder = commands.makeRenderCommandEncoder(descriptor: pass) else { return nil }
         flat.anisotropy = game.anisotropy
-        flat.encode(frame, into: encoder, target: SIMD2(Double(width), Double(height)), screenOnly: !whole)
+        flat.encode(frame, into: encoder, target: SIMD2(Double(width), Double(height)), screenOnly: true)
         encoder.endEncoding()
         menuPictureOf = of
         return picture.color

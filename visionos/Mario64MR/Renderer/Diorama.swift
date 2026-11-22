@@ -10,9 +10,10 @@ import simd
 /// - Pinch while looking at it (from anywhere), or pinch its base: with one hand it moves with the hand, up and down
 ///   too; with two it turns (about the level's middle) and scales. The camera stick turns it (left / right) and zooms
 ///   it (up / down); clicked in (R3), it brings Mario back to the base's centre, and from then on it turns about
-///   there. The move stick clicked in (L3) steps its zoom: smallest, middle, largest, and round again. It ends with the room (the Digital Crown), or on leaving the game for its title or file select.
-/// - It goes on through the star select (on a panel, the level gone meanwhile) and into the next course, and from
-///   level to level and area to area, each rising out of the base again with Mario at its centre (newLevel).
+///   there. The move stick clicked in (L3) steps its zoom: smallest, middle, largest, and round again. It ends with the room (the Digital Crown).
+/// - It goes on through the whole game: out of a level (the star select, the title, the file select) the game's in a
+///   window where you look (ImmersiveRenderer.screenWindow), the level gone meanwhile; into the next, and from level
+///   to level and area to area, each rises out of the base again with Mario at its centre (newLevel).
 final class Diorama {
     /// The base's radius, metres (the same whatever the diorama's scale)
     static let radius: Float = 0.25

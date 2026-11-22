@@ -264,9 +264,10 @@ An Xbox controller paired with the headset works too (A = A, X / B = B, triggers
 - Walls don't hide the rooms: the ones on your side of a room are cut away, and so is any wall between you and
   Mario, so you see in wherever you stand (Graphics › Diorama walls).
 - To leave, lift the base up off the table: the level sinks back into it and the window is back in your hand.
-  On Vision Pro the diorama goes on through the whole game: jump into a painting and the star select shows on a
-  panel where you're looking, then the course rises out of the base, Mario at its centre (and so does each level
-  or area you go on to). Elsewhere, leaving the course ends the diorama.
+  On Vision Pro the diorama goes on through the whole game. Out of a level (the star select, the title, the file
+  select) the game's in a window where you're looking, your hands on it as ever; then the next level rises out of
+  the base, Mario at its centre (and so does each level or area you go on to). Only the Digital Crown ends it.
+  Elsewhere, leaving the course ends the diorama.
 
 **Options**
 

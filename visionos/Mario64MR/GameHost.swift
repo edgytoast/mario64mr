@@ -202,8 +202,8 @@ final class GameHost {
             let spawnable = stage == 3 ? sm64unity_spawn_available() : 0
             let character = sm64unity_character(-1)
             self.room.update { $0.stage = stage; $0.spawnable = spawnable; if $0.characterPick == nil { $0.character = character } }
-            // A diorama: the stick moves Mario the way you look (not the way the game camera does)
-            if room.on, let forward = room.dioramaForward {
+            // A diorama: the stick moves Mario the way you look (not the way the game camera does); not a menu's
+            if room.on, let forward = room.dioramaForward, sm64unity_menu() == 0 {
                 Self.turnStick(&pad, toward: forward)
                 // (and the camera stick turns and zooms the diorama, not the game camera: Diorama.update)
                 pad.buttons &= ~(GamePad.cUp | GamePad.cDown | GamePad.cLeft | GamePad.cRight)
