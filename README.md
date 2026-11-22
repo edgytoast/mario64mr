@@ -259,6 +259,8 @@ An Xbox controller paired with the headset works too (A = A, X / B = B, triggers
   goes into the level: pinch a tile and it's in your fingers over the level, to let go of where you like; look at
   a tile and pinch, and it's put down near Mario.
 - On Vision Pro the character button stands on the table on your left, and moves with the base too.
+- On Vision Pro, pausing (or someone's words, a sign's) puts the game's screen on a panel where you're looking,
+  a little below your eyes, with the pause menu and the options on it, until you go back to playing.
 - Walls don't hide the rooms: the ones on your side of a room are cut away, and so is any wall between you and
   Mario, so you see in wherever you stand (Graphics › Diorama walls).
 - To leave, lift the base up off the table: the level sinks back into it and the window is back in your hand.

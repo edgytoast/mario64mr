@@ -90,6 +90,7 @@ void sm64unity_displace(float dx, float dy, float dz);
 
 unsigned int *sm64unity_options(void);
 int sm64unity_option_count(void);
+int sm64unity_menu(void);  // (a menu or dialog up: the pause menu, options, words)
 
 // ---------------------------------------------------------------- Goddard (native/goddard/shim/gd_api.h)
 typedef struct {

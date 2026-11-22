@@ -82,6 +82,12 @@ void unity_viewer(Vec3f out) {
     }
 }
 
+/* A menu or words up: the pause menu (and a course's end), the options, a sign's or someone's dialog. Where the
+ * host shows no window onto the game (a diorama), it shows the game's flat picture then, the menu with it */
+extern s16 gMenuMode, gDialogID;
+extern u8 optmenu_open;
+EXPORT int sm64unity_menu(void) { return gMenuMode != -1 || gDialogID != -1 || optmenu_open; }
+
 /* Graphics › Diorama walls. A diorama is seen from outside, and from above: walls between you and the rooms hide
  * them. In MR the game's culling is off (gfx_pc.c: it would cull from the game camera), so each triangle is checked
  * here, from your head (billboard_at, in the camera's view space, as the vertices are):

@@ -68,6 +68,11 @@ final class ImmersiveRenderer: @unchecked Sendable {
     private var cartridge: Cartridge?
     /// The level as a diorama on a table, while it is one
     private var diorama: Diorama?
+    /// A menu up in a diorama: the game's flat picture of its HUD, menus and dialogs (and the game frame it's of), on
+    /// a panel put between you and the diorama as the menu came up (its place in the room, kept while it's up)
+    private var menuPicture: (color: MTLTexture, depth: MTLTexture)?
+    private var menuPictureOf: (number: UInt32, vertices: ObjectIdentifier?, anisotropy: Int)?
+    private var menuPanelAt: simd_float4x4?
     /// Mario 128 in your room, opened for it (RoomLink.mario128): no cartridge nor window, the stage on your table
     private var mario128Mode = false
     private var mario128: Mario128Stage?
@@ -362,6 +367,22 @@ final class ImmersiveRenderer: @unchecked Sendable {
         let level = gameFrame?.draws.first { $0.kind == .world }?.projection
         let camera = gameFrame?.camera ?? matrix_identity_float4x4
         let roomFromWorld = diorama?.roomFromWorld()
+        // A menu up in a diorama (the pause menu, the options, someone's words): the game's flat picture of it on a
+        // panel 40 cm wide, 60 cm away where you were looking as it came up, a little below your eyes, facing you
+        var menuPanel: (picture: MTLTexture, model: simd_float4x4)?
+        if diorama != nil, let gameFrame, gameFrame.menu, let picture = renderMenuPicture(gameFrame, commands: commands) {
+            if menuPanelAt == nil {
+                var look = -SIMD3(head.columns.2.x, 0, head.columns.2.z)
+                look = simd_length(look) > 1e-4 ? simd_normalize(look) : SIMD3(0, 0, -1)
+                let at = eyePosition + look * 0.6 + SIMD3(0, -0.1, 0)
+                let z = -look, y = SIMD3<Float>(0, 1, 0), x = simd_cross(y, z)
+                menuPanelAt = simd_float4x4(SIMD4(x, 0), SIMD4(y, 0), SIMD4(z, 0), SIMD4(at, 1))
+            }
+            let width: Float = 0.4, height = width * Float(gameFrame.size.y) / Float(max(gameFrame.size.x, 1))
+            menuPanel = (picture, menuPanelAt! * RoomProps.scale(SIMD3(width, height, 1)))
+        } else {
+            menuPanelAt = nil
+        }
         let roomFromView = roomFromWorld.map { $0 * camera.inverse }
             ?? placement.roomFromView(projection: level, xScale: xScale)
         let viewFromRoom = roomFromView.inverse
@@ -491,6 +512,9 @@ final class ImmersiveRenderer: @unchecked Sendable {
                 }
                 if graphics?.roomMesh == true, let mesh = room.buffer {
                     game.encodeRoomMeshShown(mesh, count: room.count, into: encoder, eye: eye)
+                }
+                if let menuPanel {
+                    props.encodeMenuPanel(menuPanel.picture, model: menuPanel.model, into: encoder, eye: eye)
                 }
                 if graphics?.gloves == true { props.encodeGloves(hands, into: encoder, eye: eye) }
                 encoder.endEncoding()
@@ -782,6 +806,43 @@ final class ImmersiveRenderer: @unchecked Sendable {
         encoder.endEncoding()
         windowPictureOf = of
         return picture
+    }
+
+    /// The game's flat picture of its HUD, menus and dialogs alone (a menu up in a diorama), on a dark ground, into
+    /// a texture 1280 wide
+    private func renderMenuPicture(_ frame: GameFrame, commands: MTLCommandBuffer) -> MTLTexture? {
+        let width = 1280, height = max(1, Int(Float(width) * Float(frame.size.y) / Float(max(frame.size.x, 1))))
+        if menuPicture.map({ $0.color.width != width || $0.color.height != height }) ?? true {
+            func make(_ format: MTLPixelFormat) -> MTLTexture? {
+                let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: width, height: height,
+                                                                 mipmapped: false)
+                d.usage = [.renderTarget, .shaderRead]
+                d.storageMode = .private
+                return device.makeTexture(descriptor: d)
+            }
+            guard let color = make(GameRenderer.Target.flat.colorFormat),
+                  let depth = make(GameRenderer.Target.flat.depthFormat) else { return nil }
+            menuPicture = (color, depth)
+            menuPictureOf = nil
+        }
+        guard let picture = menuPicture else { return nil }
+        let of = (number: frame.number, vertices: frame.vertices.map(ObjectIdentifier.init), anisotropy: game.anisotropy)
+        if let last = menuPictureOf, last == of { return picture.color }
+        let pass = MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture = picture.color
+        pass.colorAttachments[0].loadAction = .clear
+        pass.colorAttachments[0].clearColor = MTLClearColor(red: 0.08, green: 0.08, blue: 0.1, alpha: 1)
+        pass.colorAttachments[0].storeAction = .store
+        pass.depthAttachment.texture = picture.depth
+        pass.depthAttachment.loadAction = .clear
+        pass.depthAttachment.clearDepth = 1
+        pass.depthAttachment.storeAction = .dontCare
+        guard let encoder = commands.makeRenderCommandEncoder(descriptor: pass) else { return nil }
+        flat.anisotropy = game.anisotropy
+        flat.encode(frame, into: encoder, target: SIMD2(Double(width), Double(height)), screenOnly: true)
+        encoder.endEncoding()
+        menuPictureOf = of
+        return picture.color
     }
 
     /// The options menu's graphics, as the game last gave them: the render quality, MSAA, anisotropy

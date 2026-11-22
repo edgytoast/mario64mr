@@ -84,16 +84,16 @@ final class GameRenderer: NSObject, MTKViewDelegate {
     }
 
     /// The frame's draws into a render pass whose target is `size` pixels, the game's window stretched over it
-    /// (`worldOnly`: the level alone, no sky or HUD)
+    /// (`worldOnly`: the level alone, no sky or HUD; `screenOnly`: the HUD, menus and dialogs alone)
     func encode(_ frame: GameFrame, into encoder: MTLRenderCommandEncoder, target size: SIMD2<Double>,
-                worldOnly: Bool = false) {
+                worldOnly: Bool = false, screenOnly: Bool = false) {
         guard let vertices = frame.vertices else { return }
         let scale = size / SIMD2(Double(frame.size.x), Double(frame.size.y))
         var number = frame.number
         encoder.setFragmentBytes(&number, length: 4, index: 0)
         encoder.setCullMode(.none)
         var state = DrawState()
-        for draw in frame.draws where !worldOnly || draw.kind == .world {
+        for draw in frame.draws where (!worldOnly || draw.kind == .world) && (!screenOnly || draw.kind == .screen) {
             // OpenGL's rectangles count from the bottom left of the game's window, Metal's from the top left
             let v = draw.viewport
             encoder.setViewport(MTLViewport(
