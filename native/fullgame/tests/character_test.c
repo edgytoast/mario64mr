@@ -20,13 +20,17 @@ int sm64unity_stage(void);
 void sm64unity_cursor(int, float, float);
 void sm64unity_mr_geometry(int);
 const int *sm64unity_tags(void);
-struct UnityBatch { uint32_t a; int b, c, triangles; uint32_t d, e; int f[4]; int g[4], h[4]; int i[6]; };
+struct UnityBatch { uint32_t a; int first, floats, triangles; uint32_t d, e; int f[4]; int g[4], h[4]; int i[6]; };
 const struct UnityBatch *sm64unity_batches(int *);
 int sm64unity_render_current(void);
 int sm64unity_character(int);
 int sm64unity_character_count(void);
 const char *sm64unity_character_name(int);
 int sm64unity_spawn_near_mario(int);
+const float *sm64unity_vertices(int *);
+const float *sm64unity_projections(void);
+const float *sm64unity_camera(void);
+void sm64unity_join_batches(int);
 int unity_marios_extra(struct Object *);
 
 static int failures;
@@ -42,6 +46,56 @@ static int tagged(int t) {
     const int *tags = sm64unity_tags();
     for (int i = 0; i < n; i++) if (tags[i] == t) sum += b[i].triangles;
     return sum;
+}
+
+/* A 4x4's inverse (row-major), by Gauss-Jordan; and a row times one */
+static void invert(const float *m, float *out) {
+    float a[4][8];
+    for (int r = 0; r < 4; r++) for (int c = 0; c < 8; c++) a[r][c] = c < 4 ? m[r * 4 + c] : (c - 4 == r);
+    for (int c = 0; c < 4; c++) {
+        int best = c;
+        for (int r = c + 1; r < 4; r++) if (fabsf(a[r][c]) > fabsf(a[best][c])) best = r;
+        for (int k = 0; k < 8; k++) { float t = a[c][k]; a[c][k] = a[best][k]; a[best][k] = t; }
+        float d = a[c][c];
+        for (int k = 0; k < 8; k++) a[c][k] /= d;
+        for (int r = 0; r < 4; r++) if (r != c) { float f = a[r][c]; for (int k = 0; k < 8; k++) a[r][k] -= f * a[c][k]; }
+    }
+    for (int r = 0; r < 4; r++) for (int c = 0; c < 4; c++) out[r * 4 + c] = a[r][c + 4];
+}
+static void times(const float *v, const float *m, float *out) {
+    for (int c = 0; c < 4; c++) out[c] = v[0] * m[c] + v[1] * m[4 + c] + v[2] * m[8 + c] + v[3] * m[12 + c];
+}
+
+/* How far the last frame's tag-1 draws (Mario's, as the character) are from where he is: their middle, across, and
+ * how high off his feet their middle is (the world's units) */
+static float drawn_away(float *up, float *size) {
+    int n, nf;
+    const struct UnityBatch *b = sm64unity_batches(&n);
+    const float *v = sm64unity_vertices(&nf), *projections = sm64unity_projections();
+    const int *tags = sm64unity_tags();
+    float unview[16], lo[3] = { 1e9f, 1e9f, 1e9f }, hi[3] = { -1e9f, -1e9f, -1e9f };
+    invert(sm64unity_camera(), unview);
+    for (int i = 0; i < n; i++) {
+        if (tags[i] != 1 || b[i].triangles <= 0) continue;
+        int stride = b[i].floats / (b[i].triangles * 3);
+        float unproject[16];
+        invert(projections + i * 16, unproject);
+        for (int k = 0; k < b[i].triangles * 3; k++) {
+            float view[4], world[4];
+            times(v + b[i].first + k * stride, unproject, view);
+            for (int j = 0; j < 4; j++) view[j] /= view[3];
+            times(view, unview, world);
+            for (int j = 0; j < 3; j++) {
+                float w = world[j] / world[3];
+                if (w < lo[j]) lo[j] = w;
+                if (w > hi[j]) hi[j] = w;
+            }
+        }
+    }
+    float *p = gMarioObject->header.gfx.pos;
+    *up = (lo[1] + hi[1]) / 2 - p[1];
+    *size = fmaxf(hi[1] - lo[1], fmaxf(hi[0] - lo[0], hi[2] - lo[2]));
+    return hypotf((lo[0] + hi[0]) / 2 - p[0], (lo[2] + hi[2]) / 2 - p[2]);
 }
 
 /* The last frame's triangles, all of them */
@@ -77,12 +131,20 @@ static float jump_height(void) {
 /* Each step drawn: Mario's draws are all the character's, its shadow among them */
 static int drawn_through(const char *what, int steps, uint16_t b, int8_t x, int8_t y, int mario) {
     int worst = 1;
+    float far = 0, high = 0, size = 0;
     for (int i = 0; i < steps; i++) {
         tick(b, x, y);
         int body = tagged(1), shadow = tagged(2);
         if (body <= 0 || shadow <= 0 || (mario > 0 && body == mario)) worst = 0;
+        float up, big, away = drawn_away(&up, &big);
+        if (big > size) size = big;
+        if (away > far) far = away;
+        if (fabsf(up) > fabsf(high)) high = up;
     }
     CHECK(worst, "%s: drawn as it, with its shadow", what);
+    /* (where he is: its middle no further than its own size from him; not carried off by an animation's own path) */
+    CHECK(far < 40 + size * 0.3f && fabsf(high) < 40 + size, "%s: where he is (%.0f across, %.0f up at most; %.0f big)",
+          what, far, high, size);
     return worst;
 }
 
@@ -90,6 +152,7 @@ int main(int argc, char **argv) {
     gCLIOpts.SkipIntro = 1;
     if (!sm64unity_init(argc > 1 ? argv[1] : ".")) { printf("init failed\n"); return 1; }
     sm64unity_mr_geometry(1);
+    sm64unity_join_batches(0);
     for (int i = 0; i < 2000 && sm64unity_stage() != 2; i++) tick(i % 20 < 2 ? START_BUTTON : 0, 0, 0);
     for (int i = 0; i < 2000 && (sm64unity_stage() != 3 || !gMarioObject || gCurrLevelNum != LEVEL_CASTLE_GROUNDS); i++) {
         sm64unity_cursor(1, 62, 77);

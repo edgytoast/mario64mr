@@ -268,6 +268,21 @@ static int unity_character_anim(const struct UnityCharacter *c, int state) {
 }
 
 /* Its animation now, and how fast (animInfo: unk38) */
+/* A character's animation i, as drawn in Mario's place: its own up and down kept, but not its travel across (Toad's
+ * and Peach's walks are their cutscenes', walking off along a path: where it goes is where Mario goes) */
+static struct Animation *unity_character_animation(int which, int i) {
+    enum { MOST = 32 };
+    static struct Animation copies[UNITY_CHARACTERS][MOST];
+    const struct UnityCharacter *c = &unity_characters[which];
+    if (i < 0 || i >= MOST || !c->anims || !c->anims[i]) return NULL;
+    struct Animation *a = &copies[which][i];
+    if (!a->values) {
+        *a = *(struct Animation *) segmented_to_virtual((void *) c->anims[i]);
+        a->flags |= ANIM_FLAG_HOR_TRANS;  /* (the vertical translation alone: geo_set_animation_globals) */
+    }
+    return a;
+}
+
 /* Each Mario drawn as the character keeps its own animation and hop between frames: the first Mario, then the extra
  * Marios (unity_marios.inc.h: the chest's, and Mario 128's on the disc stage) by their slots */
 static struct UnityCharacterBody {
@@ -287,9 +302,8 @@ static void unity_character_play(struct UnityCharacterBody *b, int which, const 
         b->drawn = which + 1;
     }
     int state = unity_character_state(m);
-    int i = unity_character_anim(c, state);
-    if (i < 0 || !c->anims || !c->anims[i]) { info->curAnim = NULL; return; }
-    struct Animation *anim = (struct Animation *) c->anims[i];
+    struct Animation *anim = unity_character_animation(which, unity_character_anim(c, state));
+    if (!anim) { info->curAnim = NULL; return; }
     float speed = 1.f;
     if (state == UNITY_CHAR_WALK || state == UNITY_CHAR_RUN || state == UNITY_CHAR_CARRY) {
         speed = m->forwardVel / c->pace;
@@ -473,8 +487,7 @@ static void unity_figures_frame(void) {
             if (info->curAnim != gMarioObject->header.gfx.unk38.curAnim) *info = gMarioObject->header.gfx.unk38;
         } else {
             const struct UnityCharacter *ch = &unity_characters[c];
-            int a = unity_character_anim(ch, UNITY_CHAR_IDLE);
-            struct Animation *anim = a >= 0 && ch->anims ? (struct Animation *) ch->anims[a] : NULL;
+            struct Animation *anim = unity_character_animation(c, unity_character_anim(ch, UNITY_CHAR_IDLE));
             if (info->curAnim != anim) {
                 memset(info, 0, sizeof(*info));
                 info->curAnim = anim;

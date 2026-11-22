@@ -175,6 +175,8 @@ final class GazePinches: @unchecked Sendable {
         var ids: [SpatialEventCollection.Event.ID: Int] = [:]
         var next = 0
         var active: [Int: GazePinch] = [:]
+        /// Begun and ended between two looks (a quick pinch): still seen once, by the next
+        var ended: [GazePinch] = []
     }
     private let state = OSAllocatedUnfairLock<State>(uncheckedState: State())
 
@@ -188,7 +190,10 @@ final class GazePinches: @unchecked Sendable {
             for event in events where event.kind == .indirectPinch {
                 let position = event.inputDevicePose.map { SIMD3<Float>($0.pose3D.position.vector) }
                 if event.phase != .active {
-                    if let id = state.ids.removeValue(forKey: event.id) { state.active[id] = nil }
+                    if let id = state.ids.removeValue(forKey: event.id), let pinch = state.active.removeValue(forKey: id),
+                       pinch.began {
+                        state.ended.append(pinch)
+                    }
                     continue
                 }
                 if let id = state.ids[event.id] {
@@ -210,8 +215,9 @@ final class GazePinches: @unchecked Sendable {
     /// The pinches held now, those begun since the last call marked `began`
     func take() -> [GazePinch] {
         state.withLockUnchecked { state in
-            let pinches = state.active.values.sorted { $0.id < $1.id }
+            let pinches = (state.active.values + state.ended).sorted { $0.id < $1.id }
             for id in state.active.keys { state.active[id]?.began = false }
+            state.ended = []
             return pinches
         }
     }

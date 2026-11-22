@@ -8,9 +8,9 @@ import simd
 /// rows, as the treasure chest's tiles do. A pinch on one, or a look at one and a pinch, plays as them.
 final class CharacterButton {
     /// How tall its figure is (metres), and the picker's: each as tall, whatever their real size
-    static let buttonHeight: Float = 0.06, figureHeight: Float = 0.045
-    /// The picker's cells (metres apart), and how many in a row
-    static let cell: Float = 0.068, columns = 7
+    static let buttonHeight: Float = 0.06, figureHeight: Float = 0.05
+    /// The picker's cells (metres apart: wide enough apart for a look to tell them apart), and how many in a row
+    static let cell: Float = 0.1, columns = 7
     /// (how far a fingertip or a pinch may be from a figure to touch it)
     static let reach: Float = 0.035
 
@@ -93,7 +93,7 @@ final class CharacterButton {
                 pick = c
                 continue
             }
-            if let hit = gaze.hit(buttonModel.inverse), abs(hit.x) <= 0.65, abs(hit.y) <= 0.65 {
+            if Self.missed(gaze, pose.transform(SIMD3(0, Self.buttonHeight / 2, 0))) < Self.buttonHeight {
                 used.insert(gaze.id)
                 if time - lastToggle > 0.3 { isOpen.toggle(); lastToggle = time }
             }
@@ -163,12 +163,22 @@ final class CharacterButton {
         }.min { $0.1 < $1.1 }
     }
 
+    /// The figure a look's ray passes nearest (the eyes are only so sure: the nearest one within most of a cell's
+    /// width, not only one it lands squarely on)
     private func gazedFigure(_ gaze: GazePinch) -> Int? {
-        for c in 0..<count {
-            guard let model = cellModel(c), let hit = gaze.hit(model.inverse) else { continue }
-            if abs(hit.x) <= 0.55, abs(hit.y) <= 0.55 { return c }
-        }
-        return nil
+        let near = (0..<count).compactMap { c -> (Int, Float)? in
+            guard let feet = figureFeet(c) else { return nil }
+            return (c, Self.missed(gaze, feet + SIMD3(0, Self.figureHeight / 2, 0)))
+        }.min { $0.1 < $1.1 }
+        guard let near, near.1 < Self.cell * 0.7 else { return nil }
+        return near.0
+    }
+
+    /// How far a look's ray passes from `p` (metres; behind the eyes, as far as it is)
+    private static func missed(_ gaze: GazePinch, _ p: SIMD3<Float>) -> Float {
+        let to = p - gaze.origin
+        let along = simd_dot(to, gaze.direction)
+        return along > 0 ? simd_length(to - gaze.direction * along) : simd_length(to)
     }
 
     /// For the game to draw (sm64unity_figures): 6 floats each, who, where their feet are (the room's game units),
