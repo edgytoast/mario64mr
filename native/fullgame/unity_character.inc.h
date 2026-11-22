@@ -268,16 +268,23 @@ static int unity_character_anim(const struct UnityCharacter *c, int state) {
 }
 
 /* Its animation now, and how fast (animInfo: unk38) */
-static struct GraphNodeObject_sub unity_character_anim_info;
-static Vec3f unity_character_prev_scale;
-static u32 unity_character_prev_scale_time;
-static int unity_character_drawn = -1;  /* (which one's animation that is) */
+/* Each Mario drawn as the character keeps its own animation and hop between frames: the first Mario, then the extra
+ * Marios (unity_marios.inc.h: the chest's, and Mario 128's on the disc stage) by their slots */
+static struct UnityCharacterBody {
+    struct GraphNodeObject_sub info;
+    Vec3f prevScale;
+    u32 prevScaleTime;
+    int drawn;       /* (which character's animation that is, from 1) */
+    float phase;     /* (a hopper's: how far through its hop) */
+    u32 last;
+} unity_character_bodies[1 + UNITY_EXTRA_MARIOS];
 
-static void unity_character_play(int which, const struct UnityCharacter *c, const struct MarioState *m) {
-    struct GraphNodeObject_sub *info = &unity_character_anim_info;
-    if (unity_character_drawn != which) {
+static void unity_character_play(struct UnityCharacterBody *b, int which, const struct UnityCharacter *c,
+                                 const struct MarioState *m) {
+    struct GraphNodeObject_sub *info = &b->info;
+    if (b->drawn != which + 1) {
         memset(info, 0, sizeof(*info));
-        unity_character_drawn = which;
+        b->drawn = which + 1;
     }
     int state = unity_character_state(m);
     int i = unity_character_anim(c, state);
@@ -304,27 +311,39 @@ static void unity_character_play(int which, const struct UnityCharacter *c, cons
 }
 
 /* One with no legs hops as it goes, leaning into it: how high now, and how far over */
-static void unity_character_hop(const struct UnityCharacter *c, const struct MarioState *m, Vec3f pos, Vec3s angle) {
-    static float phase;
-    static u32 last;
+static void unity_character_hop(struct UnityCharacterBody *b, const struct UnityCharacter *c,
+                                const struct MarioState *m, Vec3f pos, Vec3s angle) {
     if (c->hop <= 0) return;
     int state = unity_character_state(m);
     int going = state == UNITY_CHAR_WALK || state == UNITY_CHAR_RUN || state == UNITY_CHAR_CARRY;
-    if (gGlobalTimer != last) {  /* (once a step, however often it's drawn) */
-        last = gGlobalTimer;
-        phase = going ? phase + m->forwardVel / (c->pace * 8.f) : 0;
-        if (phase > 1.f) phase -= (int) phase;
+    if (gGlobalTimer != b->last) {  /* (once a step, however often it's drawn) */
+        b->last = gGlobalTimer;
+        b->phase = going ? b->phase + m->forwardVel / (c->pace * 8.f) : 0;
+        if (b->phase > 1.f) b->phase -= (int) b->phase;
     }
     if (!going) return;
-    pos[1] += c->hop * sins((s16) (phase * 0x8000));
+    pos[1] += c->hop * sins((s16) (b->phase * 0x8000));
     float run = m->forwardVel / 32.f;
     angle[0] += (s16) (c->lean * (run > 1.f ? 1.f : run));
 }
 
-/* (rendering_graph_node.c, geo_process_object) Mario drawn as the character: 1 if it was, else 0 for the game's own */
+/* (rendering_graph_node.c, geo_process_object) Mario drawn as the character, and every extra Mario too (the chest's,
+ * Mario 128's): 1 if it was, else 0 for the game's own */
 int unity_character_draw(struct Object *node, void (*process)(struct Object *)) {
     const struct UnityCharacter *c = unity_character_current();
-    if (!c || !gMarioObject || node != gMarioObject) return 0;
+    if (!c || !node) return 0;
+    struct UnityCharacterBody *b;
+    const struct MarioState *m;
+    struct UnityMario *u = unity_mario_slot(node);
+    if (node == gMarioObject && !unity_marios_drawing) {
+        b = &unity_character_bodies[0];
+        m = &gMarioStates[0];
+    } else if (u) {
+        b = &unity_character_bodies[1 + (u - unity_marios)];
+        m = &u->m;
+    } else {
+        return 0;
+    }
     int which = (int) (c - unity_characters);
     struct GraphNode *model = unity_character_model(which);
     if (!model) return 0;
@@ -336,11 +355,11 @@ int unity_character_draw(struct Object *node, void (*process)(struct Object *)) 
 
     node->header.gfx = before;
     node->header.gfx.sharedChild = model;
-    unity_character_play(which, c, &gMarioStates[0]);
-    unity_character_hop(c, &gMarioStates[0], node->header.gfx.pos, node->header.gfx.angle);
-    node->header.gfx.unk38 = unity_character_anim_info;
-    vec3f_copy(node->header.gfx.prevScale, unity_character_prev_scale);
-    node->header.gfx.prevScaleTimestamp = unity_character_prev_scale_time;
+    unity_character_play(b, which, c, m);
+    unity_character_hop(b, c, m, node->header.gfx.pos, node->header.gfx.angle);
+    node->header.gfx.unk38 = b->info;
+    vec3f_copy(node->header.gfx.prevScale, b->prevScale);
+    node->header.gfx.prevScaleTimestamp = b->prevScaleTime;
     node->header.gfx.scale[0] = before.scale[0] * c->scale;
     node->header.gfx.scale[1] = before.scale[1] * c->scale;
     node->header.gfx.scale[2] = before.scale[2] * c->scale;
@@ -350,18 +369,25 @@ int unity_character_draw(struct Object *node, void (*process)(struct Object *)) 
     node->oOpacity = 255;
     process(node);
     memcpy(&node->rawData, fields, sizeof(fields));
-    unity_character_anim_info = node->header.gfx.unk38;
-    vec3f_copy(unity_character_prev_scale, node->header.gfx.prevScale);
-    unity_character_prev_scale_time = node->header.gfx.prevScaleTimestamp;
+    b->info = node->header.gfx.unk38;
+    vec3f_copy(b->prevScale, node->header.gfx.prevScale);
+    b->prevScaleTime = node->header.gfx.prevScaleTimestamp;
 
     node->header.gfx = mario;
     return 1;
 }
 
-/* (mario.c, set_mario_action_airborne) The player's jumps, as high as the character jumps */
+/* Is it the first Mario's, or an extra Mario's (the chest's, Mario 128's)? */
+static int unity_character_mario(const struct MarioState *m) {
+    if (m == &gMarioStates[0]) return 1;
+    for (int i = 0; i < UNITY_EXTRA_MARIOS; i++) if (m == &unity_marios[i].m) return 1;
+    return 0;
+}
+
+/* (mario.c, set_mario_action_airborne) Every Mario's jumps (yours and the extra ones'), as high as the character jumps */
 void unity_character_jump(struct MarioState *m, u32 action) {
     const struct UnityCharacter *c = unity_character_current();
-    if (!c || m != &gMarioStates[0] || c->jump == 1.f) return;
+    if (!c || !unity_character_mario(m) || c->jump == 1.f) return;
     switch (action) {
         case ACT_JUMP: case ACT_HOLD_JUMP: case ACT_DOUBLE_JUMP: case ACT_TRIPLE_JUMP: case ACT_FLYING_TRIPLE_JUMP:
         case ACT_BACKFLIP: case ACT_SIDE_FLIP: case ACT_LONG_JUMP: case ACT_WALL_KICK_AIR: case ACT_TOP_OF_POLE_JUMP:

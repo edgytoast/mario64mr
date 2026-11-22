@@ -26,6 +26,8 @@ int sm64unity_render_current(void);
 int sm64unity_character(int);
 int sm64unity_character_count(void);
 const char *sm64unity_character_name(int);
+int sm64unity_spawn_near_mario(int);
+int unity_marios_extra(struct Object *);
 
 static int failures;
 #define CHECK(c, ...) do { if (c) printf("  ok   " __VA_ARGS__); else { printf("  FAIL " __VA_ARGS__); failures++; } printf("\n"); } while (0)
@@ -40,6 +42,23 @@ static int tagged(int t) {
     const int *tags = sm64unity_tags();
     for (int i = 0; i < n; i++) if (tags[i] == t) sum += b[i].triangles;
     return sum;
+}
+
+/* The last frame's triangles, all of them */
+static int all_triangles(void) {
+    int n, sum = 0;
+    const struct UnityBatch *b = sm64unity_batches(&n);
+    for (int i = 0; i < n; i++) sum += b[i].triangles;
+    return sum;
+}
+
+/* An extra Mario (the chest's, as Mario 128's are) */
+static struct Object *extra_mario(void) {
+    for (int i = 0; i < OBJECT_POOL_CAPACITY; i++) {
+        struct Object *o = &gObjectPool[i];
+        if ((o->activeFlags & ACTIVE_FLAG_ACTIVE) && unity_marios_extra(o)) return o;
+    }
+    return NULL;
 }
 
 /* A standing jump's height */
@@ -108,6 +127,46 @@ int main(int argc, char **argv) {
             CHECK(fabsf(h - want) < want * 0.06f + 4.f, "jumps %.0f, %.0f%% of Mario's (want %.0f%%)", h, 100 * h / marioJump, 100 * jumps[c]);
         }
     }
+
+    /* The extra Marios (the chest's here; Mario 128's on the disc stage) are drawn as the character too: with one beside
+     * him, choosing a character changes the frame by twice what it changes his own draws by */
+    printf("An extra Mario:\n");
+    sm64unity_character(0);
+    ticks(10);
+    CHECK(sm64unity_spawn_near_mario(10), "taken out of the chest");
+    ticks(60);
+    struct Object *extra = extra_mario();
+    CHECK(extra != NULL, "beside him");
+    int marioAll = all_triangles(), marioOwn = tagged(1);
+    int goomba = 1, bowser = 0;
+    for (int c = 0; c < count; c++) if (!strcmp(sm64unity_character_name(c), "Bowser")) bowser = c;
+    for (int k = 0; k < 2; k++) {
+        int c = k ? bowser : goomba;
+        sm64unity_character(c);
+        ticks(10);
+        int all = all_triangles(), own = tagged(1);
+        int want = 2 * (own - marioOwn);
+        CHECK(abs((all - marioAll) - want) <= abs(want) / 20 + 8, "as %s too (the frame changed by %d, his own draws by %d)",
+              sm64unity_character_name(c), all - marioAll, own - marioOwn);
+    }
+    /* (it plays with your controller: it jumps when he does, as high as the character jumps) */
+    float marioExtra = 0, goombaExtra = 0;
+    for (int k = 0; k < 2 && extra; k++) {
+        sm64unity_character(k ? goomba : 0);
+        ticks(40);
+        float from = extra->oPosY, top = from;
+        for (int i = 0; i < 90; i++) {
+            tick(i < 60 ? A_BUTTON : 0, 0, 0);
+            if (extra->oPosY > top) top = extra->oPosY;
+        }
+        ticks(30);
+        if (k) goombaExtra = top - from; else marioExtra = top - from;
+    }
+    CHECK(marioExtra > 100 && fabsf(goombaExtra / marioExtra - 0.4f) < 0.06f,
+          "it jumps as a Goomba does (%.0f, %.0f as Mario)", goombaExtra, marioExtra);
+    sm64unity_character(0);
+    ticks(10);
+    CHECK(abs(all_triangles() - marioAll) <= 8, "both Mario again (%d, was %d)", all_triangles(), marioAll);
 
     printf("Mario again:\n");
     sm64unity_character(0);

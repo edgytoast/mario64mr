@@ -35,6 +35,9 @@ int sm64unity_render_current(void);
 
 
 int sm64unity_dropped_draws(void);
+int sm64unity_character(int);
+int sm64unity_character_count(void);
+const char *sm64unity_character_name(int);
 int stage_boxes(void);
 int stage_mosaic_boxes(void);
 int stage_npcs(void);
@@ -851,6 +854,23 @@ int main(int argc, char **argv) {
             sm64unity_dropped_draws()); }
     CHECK(stage_npcs() >= most - 2, "they get along (%d of %d left)", stage_npcs(), most);
     CHECK(stage_hud_count() == 1 + stage_npcs(), "all counted (%d)", stage_hud_count());
+    /* Played as someone else, every Mario on the stage is them (unity_character.inc.h): all still drawn, in time */
+    for (int c = 0; c < sm64unity_character_count(); c++) {
+        if (strcmp(sm64unity_character_name(c), "Bowser") && strcmp(sm64unity_character_name(c), "Goomba")) continue;
+        int was = 0, now = 0, nb;
+        const struct SnapshotBatch *b = sm64unity_batches(&nb);
+        for (int i = 0; i < nb; i++) was += b[i].triangle_count;
+        sm64unity_character(c);
+        start = clock();
+        ticks(60);
+        ms = 1000.0 * (clock() - start) / CLOCKS_PER_SEC / 60;
+        b = sm64unity_batches(&nb);
+        for (int i = 0; i < nb; i++) now += b[i].triangle_count;
+        CHECK(sm64unity_dropped_draws() == 0 && now != was, "all %d as %s: drawn (%d triangles, %d as Mario), %.2f ms a step",
+              stage_npcs() + 1, sm64unity_character_name(c), now, was, ms);
+        sm64unity_character(0);
+        ticks(5);
+    }
 
     tick(D_JPAD);
     ticks(100);

@@ -512,6 +512,8 @@ it's also Options › Graphics › Character.
 - Each is their natural size: Bowser towers over where Mario would be, a Goomba is knee-high.
 - They move as Mario does (his moves, his reach, what can hurt him), with their own walk, run, jump and attack
   animations. Those with no legs (Thwomp, Chain Chomp, the Piranha Plant) hop along instead, leaning into it.
+- Every other Mario is them too: the ones out of the treasure chest, and all of Mario 128's on the disc stage, each
+  with their own animations and jump.
 - Each jumps to suit their build, as a share of Mario's jump: a Goomba's is stubby (40%), a Bob-omb's or a Bully's
   half, Bowser's 70%, Toad's, Peach's, Yoshi's and a Koopa's the same as his, Ukiki's higher (125%). Knockbacks,
   bounces off enemies and springs stay as they were.
