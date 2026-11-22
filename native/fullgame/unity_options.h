@@ -29,6 +29,7 @@ enum UnityOption {
     UNITY_OPT_CHARACTER,     /* who Mario's played as (unity_character.inc.h): 0 Mario */
     UNITY_OPT_DIORAMA_WALLS, /* a diorama's walls: 0 all shown, 1 cut away where they face you or hide Mario
                                 (unity_cutaway) */
+    UNITY_OPT_START_DIORAMA, /* (Vision Pro) the room opens on: 0 the window, 1 a diorama (on the table in front of you) */
     UNITY_OPT_COUNT
 };
 extern unsigned int gUnityOptions[UNITY_OPT_COUNT];

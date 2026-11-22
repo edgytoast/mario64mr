@@ -31,6 +31,7 @@ MR_STRINGS = """
 #define TEXT_MR_ROOM_MESH    _("Room")
 #define TEXT_MR_FORGET_ROOM  _("Forget the room")
 #define TEXT_MR_DIORAMA_WALLS _("Diorama walls")
+#define TEXT_MR_START_IN     _("Start in")
 #define TEXT_MR_72HZ    _("72 Hz")
 #define TEXT_MR_80HZ    _("80 Hz")
 #define TEXT_MR_90HZ    _("90 Hz")
@@ -69,6 +70,8 @@ MR_STRINGS = """
 #define TEXT_MR_CHEST        _("Treasure chest")
 #define TEXT_MR_CHARACTER    _("Character")
 #define TEXT_MR_CUT_AWAY _("Cut away")
+#define TEXT_MR_WINDOW   _("Window")
+#define TEXT_MR_A_DIORAMA _("Diorama")
 """
 
 # Who you can play as (unity_character.inc.h's unity_characters, in its order: prepare checks they agree)

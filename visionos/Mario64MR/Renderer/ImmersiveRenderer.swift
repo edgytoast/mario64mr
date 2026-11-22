@@ -79,6 +79,9 @@ final class ImmersiveRenderer: @unchecked Sendable {
     /// were looking as it left the level, as it is without a diorama (your hands on the face, pointing at the menus),
     /// the diorama waiting on its base meanwhile
     private var screenWindow: RoomPlacement?
+    /// Graphics › Start in: Diorama, done (once a launch: the Digital Crown out of it, the room opening again, opens
+    /// on the window)
+    private static var startedInDiorama = false
     /// Mario 128 in your room, opened for it (RoomLink.mario128): no cartridge nor window, the stage on your table
     private var mario128Mode = false
     private var mario128: Mario128Stage?
@@ -351,6 +354,20 @@ final class ImmersiveRenderer: @unchecked Sendable {
             dioramaArea = gameFrame.area
             cartridge.enterDiorama()
         }
+        // Graphics › Start in: Diorama. The room opens on one: its base on the table in front of you (or, with none
+        // found in 3 s, the floor), the game in the window over it until a level rises out of it
+        if !Self.startedInDiorama, diorama == nil, mario128 == nil, !mario128Mode, let since = startTime,
+           (graphics ?? GameOptions.savedGraphics).startDiorama {
+            let floor = min(0, head.columns.3.y - 1.5)
+            if let spot = Self.startSpot(eye: eyePosition, head: head, planes: planes, floor: time - since > 3 ? floor : nil) {
+                Self.startedInDiorama = true
+                if !cartridge.isOpen { cartridge.open(RoomPlacement(facing: head)) }
+                cartridge.enterDiorama()
+                diorama = Diorama(center: spot, eye: eyePosition, camera: gameFrame?.camera ?? matrix_identity_float4x4,
+                                  mario: nil, levelCenter: nil)
+                dioramaArea = nil
+            }
+        }
         // (the stage as the frame was drawn: the one the renderer's told of comes a few ticks late, and the star
         // select's first frames would be drawn as the level)
         let frameStage = gameFrame?.stage ?? stage
@@ -558,6 +575,21 @@ final class ImmersiveRenderer: @unchecked Sendable {
         commands.commit()
         perf.add("cpu", PerfLog.now - cpuStart)
         perf.step(extra: "\(gameFrame?.draws.count ?? 0) game draws")
+    }
+
+    /// Where a diorama started with the room goes (Graphics › Start in): on the highest table in front of you
+    /// (a plane 30 cm to 1.4 m below your eyes, 45 cm to a metre ahead), else on `floor` (if given) 90 cm ahead
+    private static func startSpot(eye: SIMD3<Float>, head: simd_float4x4, planes: [RoomPlane], floor: Float?) -> SIMD3<Float>? {
+        var forward = -SIMD3(head.columns.2.x, 0, head.columns.2.z)
+        forward = simd_length(forward) > 1e-3 ? simd_normalize(forward) : SIMD3(0, 0, -1)
+        for distance: Float in [0.6, 0.8, 0.45, 1.0] {
+            let p = eye + forward * distance
+            let under = planes.filter { $0.height < eye.y - 0.3 && $0.height > eye.y - 1.4 && $0.contains(SIMD2(p.x, p.z)) }
+            if let table = under.max(by: { $0.height < $1.height }) { return SIMD3(p.x, table.height, p.z) }
+        }
+        guard let floor else { return nil }
+        let p = eye + forward * 0.9
+        return SIMD3(p.x, floor, p.z)
     }
 
     /// The point on a plane under `p` (the window's bottom edge), if one is near enough below it to put it down on

@@ -21,6 +21,7 @@ static const u8 mrMenuStr[][32] = {
     { TEXT_MR_FORGET_ROOM },
     { TEXT_MR_CHARACTER },
     { TEXT_MR_DIORAMA_WALLS },
+    { TEXT_MR_START_IN },
 };
 
 static const u8 mrRateStr[][8] = { { TEXT_MR_72HZ }, { TEXT_MR_80HZ }, { TEXT_MR_90HZ }, { TEXT_MR_120HZ } };
@@ -58,6 +59,8 @@ static const u8 mrCharacterStr[][24] = { TEXT_MR_CHARACTERS };
 static const u8 *mrCharacterChoices[] = { MR_CHARACTER_CHOICES };
 static const u8 mrWallsStr[][16] = { { TEXT_MR_SHOWN }, { TEXT_MR_CUT_AWAY } };
 static const u8 *mrWallsChoices[] = { mrWallsStr[0], mrWallsStr[1] };
+static const u8 mrStartInStr[][16] = { { TEXT_MR_WINDOW }, { TEXT_MR_A_DIORAMA } };
+static const u8 *mrStartInChoices[] = { mrStartInStr[0], mrStartInStr[1] };
 static const u8 *mrToggleChoices[] = { toggleStr[0], toggleStr[1] };
 
 /* (A pressed on them: arg 0; the stick sideways is +-1, and does nothing) */
@@ -94,6 +97,7 @@ static struct Option optsGraphics[] = {
     DEF_OPT_CHOICE( mrMenuStr[15], &gUnityOptions[UNITY_OPT_DIORAMA_WALLS], mrWallsChoices ),
 #ifdef MR_VISIONOS
     DEF_OPT_CHOICE( mrMenuStr[12], &gUnityOptions[UNITY_OPT_ROOM_MESH], mrRoomMeshChoices ),
+    DEF_OPT_CHOICE( mrMenuStr[16], &gUnityOptions[UNITY_OPT_START_DIORAMA], mrStartInChoices ),
     DEF_OPT_BUTTON( mrMenuStr[13], mr_forget_room ),
 #endif
     DEF_OPT_BUTTON( mrMenuStr[10], mr_defaults ),

@@ -11,6 +11,7 @@ import Foundation
 ///   own drawn over everything;
 /// - Room: the room's surfaces as the game has them (what Mario stands on and bumps into out in it) drawn over it,
 ///   see-through: floors green, walls orange, ceilings red;
+/// - Start in: the room opens on the window, or on a diorama (on the table in front of you, or the floor);
 /// - the refresh rate and sharpening are the headset's own (the menu leaves them out on Vision Pro);
 /// - the volumes and the HUD the game applies itself.
 /// The game thread owns them (`sync`, each tick); the room's renderer reads `Graphics` from RoomLink.
@@ -23,6 +24,8 @@ final class GameOptions {
         case roomMesh    // Room: the room's surfaces as the game has them, drawn over it (1)
         case forgetRoom  // Forget the room: counts the presses
         case character   // Character: who Mario's played as (0 Mario; unity_character.inc.h's, in its order)
+        case dioramaWalls  // Diorama walls: cut away (1) or shown (0), the game's own
+        case startDiorama  // Start in: the window (0) or a diorama (1)
     }
 
     /// What the room's renderer applies
@@ -35,6 +38,7 @@ final class GameOptions {
         var gloves = true             // Hands: Mario's gloves (0), or your own (1)
         var roomMesh = false          // Room: hidden (0), or shown (1)
         var forgetRoom: UInt32 = 0    // Forget the room: pressed when it changes
+        var startDiorama = false      // Start in: the window (0), or a diorama (1)
 
         init() {}
         init(_ o: [UInt32]) {
@@ -47,8 +51,10 @@ final class GameOptions {
             if o.count > Index.hands.rawValue { gloves = o[Index.hands.rawValue] == 0 }
             if o.count > Index.roomMesh.rawValue { roomMesh = o[Index.roomMesh.rawValue] != 0 }
             if o.count > Index.forgetRoom.rawValue { forgetRoom = o[Index.forgetRoom.rawValue] }
+            if o.count > Index.startDiorama.rawValue { startDiorama = o[Index.startDiorama.rawValue] != 0 }
             #if DEBUG
             if CommandLine.arguments.contains("-roommesh") { roomMesh = true }  // (to see it without the menu)
+            if CommandLine.arguments.contains("-startdiorama") { startDiorama = true }
             #endif
         }
     }
