@@ -104,6 +104,7 @@ final class Cartridge {
         let dt = min(max(dt, 0), 0.05)
         var hands = Array(hands.prefix(2))  // (untracked hands may be missing: they let go)
         while hands.count < 2 { hands.append(HandState()) }
+        for i in hands.indices { hands[i].pinch = hands[i].steady }  // (without the tracking's jitter)
         if inDiorama {
             for (i, hand) in hands.enumerated() { wasPinching[i] = hand.tracked && hand.pinching }
             return

@@ -8,10 +8,15 @@ import SwiftUI
 /// A tracked hand as the game thread needs it (room metres)
 struct HandState: Sendable {
     var tracked = false
-    /// Thumb and index tips together (with hysteresis: closer than 1.5 cm starts it, farther than 3 cm ends it)
+    /// Thumb and index tips together (with hysteresis: closer than 1.5 cm starts it, farther than 3 cm ends it), and
+    /// held through a moment's flicker (HandTracker.grace)
     var pinching = false
     /// Between the thumb and index tips: where a pinch holds
     var pinch = SIMD3<Float>.zero
+    /// ...smoothed while pinching (OneEuroFilter3), for moving the window and the diorama, where the tracking's
+    /// jitter shakes them; as `pinch` where there's none (a controller)
+    var steadyPinch: SIMD3<Float>?
+    var steady: SIMD3<Float> { steadyPinch ?? pinch }
     /// Its velocity, metres a second (over the last tenth of a second)
     var velocity = SIMD3<Float>.zero
     /// The index fingertip: how far the hand reaches (into the window, say)
@@ -43,6 +48,16 @@ final class HandTracker: @unchecked Sendable {
     let provider = HandTrackingProvider()
     private var hands = [HandState(), HandState()]
     private var history: [[(time: TimeInterval, point: SIMD3<Float>)]] = [[], []]
+    /// A pinch let go, or the hand lost, for less than this is still held: on the headset a pinch can flicker off
+    /// for a frame or two while the hand moves, and tracking drop out, dropping Mario or the window
+    static let grace: TimeInterval = 0.08
+    /// The fingers as they are (without the grace), and since when the pinch or the hand has been gone
+    private var touching = [false, false]
+    private var goneSince: [TimeInterval?] = [nil, nil]
+    /// (1 Hz at rest, rising 10 Hz a metre a second: 2 mm of jitter down to under 1 at rest, and 8 mm behind a hand
+    /// moving half a metre a second; the filter's own 1.2 and 0.8 were 25 mm behind it)
+    private var filters = [OneEuroFilter3(minCutoff: 1, beta: 10), OneEuroFilter3(minCutoff: 1, beta: 10)]
+    private var lastTime: [TimeInterval?] = [nil, nil]
 
     static var isSupported: Bool { HandTrackingProvider.isSupported }
 
@@ -58,7 +73,17 @@ final class HandTracker: @unchecked Sendable {
 
     private func state(of anchor: HandAnchor?, previous: HandState, index: Int, time: TimeInterval) -> HandState {
         guard let anchor, anchor.isTracked, let skeleton = anchor.handSkeleton else {
+            // (lost for a moment: as it was, still holding)
+            if previous.tracked, previous.pinching {
+                let since = goneSince[index] ?? time
+                goneSince[index] = since
+                if time - since < Self.grace { return previous }
+            }
             history[index] = []
+            touching[index] = false
+            goneSince[index] = nil
+            filters[index].reset()
+            lastTime[index] = nil
             return HandState()
         }
         func at(_ name: HandSkeleton.JointName) -> SIMD3<Float> {
@@ -68,8 +93,25 @@ final class HandTracker: @unchecked Sendable {
         var hand = HandState(tracked: true)
         let thumb = at(.thumbTip), indexTip = at(.indexFingerTip)
         let apart = simd_distance(thumb, indexTip)
-        hand.pinching = previous.pinching ? apart < 0.03 : apart < 0.015
+        touching[index] = touching[index] ? apart < 0.03 : apart < 0.015
+        if touching[index] || !previous.pinching {
+            goneSince[index] = nil
+            hand.pinching = touching[index]
+        } else {
+            let since = goneSince[index] ?? time
+            goneSince[index] = since
+            hand.pinching = time - since < Self.grace
+            if !hand.pinching { goneSince[index] = nil }
+        }
         hand.pinch = (thumb + indexTip) / 2
+        // (smoothed from where the pinch began)
+        if hand.pinching {
+            let dt = lastTime[index].map { Float(min(max(time - $0, 0.001), 0.05)) } ?? 0
+            hand.steadyPinch = filters[index].filter(hand.pinch, dt: dt)
+        } else {
+            filters[index].reset()
+        }
+        lastTime[index] = time
         hand.reach = indexTip
         hand.joints = HandState.jointNames.map(at)
         hand.anchor = anchor.originFromAnchorTransform

@@ -596,8 +596,9 @@ project "Animating hand models in visionOS", under Apple's MIT license (`visiono
 and the cartridge is the shape of [c4m5ron](https://sketchfab.com/c4m5ron)'s
 ["N64 Donkey Kong Cartridge"](https://sketchfab.com/3d-models/n64-donkey-kong-cartridge-f7ec965bce414bdd82c52c140b85ed5b),
 under CC BY 4.0 (`visionos/Mario64MR/Cartridge/Cartridge-LICENSE.txt`). Drawing the game at the headset's frame
-rate (`native/fullgame/interpolate_at.py`) is adapted from [zlinoliver](https://github.com/zlinoliver)'s
-[Mario 64 MR Vision](https://github.com/zlinoliver/mario64mr-vision), under its MIT license (in that file).
+rate (`native/fullgame/interpolate_at.py`) and smoothing your pinches as you move the window or a diorama
+(`visionos/Mario64MR/Renderer/OneEuroFilter.swift`) are adapted from [zlinoliver](https://github.com/zlinoliver)'s
+[Mario 64 MR Vision](https://github.com/zlinoliver/mario64mr-vision), under its MIT license (in those files).
 
 If you hold rights in something here and want it changed or removed, open an issue or contact
 [@lucas_martinic](https://x.com/lucas_martinic), and it will be dealt with promptly.

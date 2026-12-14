@@ -145,6 +145,7 @@ final class Diorama {
         }
         var hands = Array(hands.prefix(2))
         while hands.count < 2 { hands.append(HandState()) }
+        for i in hands.indices { hands[i].pinch = hands[i].steady }  // (without the tracking's jitter)
         let gazeById = Dictionary(uniqueKeysWithValues: gazes.map { ($0.id, $0) })
         /// Where hand `i` is now: tracked, or where the system says its pinch is
         func position(_ i: Int) -> SIMD3<Float>? {
