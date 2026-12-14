@@ -538,7 +538,7 @@ it's also Options › Graphics › Character.
 | Character | Who Mario's played as (Play as anyone, above); also the button past the window's upper right |
 | Start in | Window (default): the app opens on the cartridge, as above. Diorama: it opens on a diorama, its base on the table in front of you (or the floor, if it finds no table in 3 seconds), the title and file select in a window over it until the first level rises out of the base. The Digital Crown out of it opens the window as usual |
 | Forget the room | Wipes every room saved from before (Your room, remembered, below) and starts saving afresh from what's scanned now |
-| Refresh rate, Sharpening | Not in the menu: visionOS sets them itself |
+| Refresh rate, Sharpening | Not in the menu: visionOS sets them itself. The game in your room is drawn at the headset's rate (90, 100 or 120 frames a second), each frame where things are at that moment between the game's own 30 |
 | Bring Mario back | Out in your room or held: back into the game where he went out (or was picked up) |
 
 ## Troubleshooting
@@ -595,7 +595,9 @@ downloads keep their own terms. On Vision Pro, Mario's gloves are the shape of t
 project "Animating hand models in visionOS", under Apple's MIT license (`visionos/Mario64MR/Gloves/Gloves-LICENSE.txt`),
 and the cartridge is the shape of [c4m5ron](https://sketchfab.com/c4m5ron)'s
 ["N64 Donkey Kong Cartridge"](https://sketchfab.com/3d-models/n64-donkey-kong-cartridge-f7ec965bce414bdd82c52c140b85ed5b),
-under CC BY 4.0 (`visionos/Mario64MR/Cartridge/Cartridge-LICENSE.txt`).
+under CC BY 4.0 (`visionos/Mario64MR/Cartridge/Cartridge-LICENSE.txt`). Drawing the game at the headset's frame
+rate (`native/fullgame/interpolate_at.py`) is adapted from [zlinoliver](https://github.com/zlinoliver)'s
+[Mario 64 MR Vision](https://github.com/zlinoliver/mario64mr-vision), under its MIT license (in that file).
 
 If you hold rights in something here and want it changed or removed, open an issue or contact
 [@lucas_martinic](https://x.com/lucas_martinic), and it will be dealt with promptly.

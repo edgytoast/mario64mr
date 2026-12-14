@@ -50,7 +50,6 @@ static float cursor_x = 160, cursor_y = 120;
 static uint64_t frame_count;
 extern void main_func(void);
 extern void produce_one_frame(void);
-extern void produce_current_frame(void);
 
 extern int unity_sixty;
 static void noop(void) {}
@@ -247,14 +246,18 @@ EXPORT int sm64unity_tick(uint16_t pad, int8_t x, int8_t y) {
 }
 /* 60 fps: sm64unity_tick draws the frame between the last game frame and this one; this draws this one. */
 EXPORT int sm64unity_interpolates(void) { return unity_sixty; }
-EXPORT int sm64unity_render_current(void) {
+/* ...and any frame between them: t from 0 (the last game frame) to 1 (this one), 0.5 the one the tick drew, for a
+ * host drawing more often than 60 times a second (interpolate_at.py). Called in order of t after each tick. */
+extern void produce_interpolated_frame(float t);
+EXPORT int sm64unity_render_at(float t) {
     if (!initialized || !unity_sixty) return 0;
     int audio=audio_count; uint64_t frames=frame_count;
     memcpy(camera_matrix,camera_current,sizeof(camera_matrix));
-    produce_current_frame();
+    produce_interpolated_frame(t < 0 ? 0 : t > 1 ? 1 : t);
     audio_count=audio; frame_count=frames;
     return bridge_error == 0;
 }
+EXPORT int sm64unity_render_current(void) { return sm64unity_render_at(1); }
 EXPORT void sm64unity_cursor(int enabled, float x, float y) {
     cursor_enabled=enabled; cursor_x=x<0?0:x>319?319:x; cursor_y=y<0?0:y>239?239:y;
 }

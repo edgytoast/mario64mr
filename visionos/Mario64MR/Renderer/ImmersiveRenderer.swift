@@ -62,7 +62,8 @@ final class ImmersiveRenderer: @unchecked Sendable {
     private let flat: GameRenderer
     private var windowPicture: (color: MTLTexture, depth: MTLTexture)?
     /// The game frame the window's picture is of (its number and vertices) and the anisotropy it was drawn with: a
-    /// game frame lasts 1½ of the headset's (60 a second to 90), and drawn again it would be the same picture
+    /// game frame can last more than one of the headset's (one may come late), and drawn again it would be the same
+    /// picture
     private var windowPictureOf: (number: UInt32, vertices: ObjectIdentifier?, anisotropy: Int)?
     /// The cartridge, and the window it opens into (made at the first frame, in front of you)
     private var cartridge: Cartridge?
@@ -105,6 +106,10 @@ final class ImmersiveRenderer: @unchecked Sendable {
     private var reopenWidth: Float?
     private var loggedRoom = false
     private var started: TimeInterval?
+    /// The time between the headset's frames (from their presentation times), and the rate last told the game
+    private var frameInterval: TimeInterval = 1.0 / 90
+    private var lastPresentation: TimeInterval?
+    private var toldFrameRate: Double = 0
     private var drewFirstFrame = false
     static let log = Logger(subsystem: "Mario64MR", category: "Room")
     /// (-perf: its frames' times in the console, GameHost's PerfLog)
@@ -187,13 +192,14 @@ final class ImmersiveRenderer: @unchecked Sendable {
         }
         reopenWidth = link.current.reopenWidth
         mario128Mode = link.current.mario128
+        (lastPresentation, toldFrameRate) = (nil, 0)
         link.update { $0.on = true; $0.reopenWidth = nil }
         defer {
             // The Digital Crown in a diorama: back to the window (the room opens again), not out of the room
             let width = diorama != nil ? cartridge.map { $0.window.halfSize.x * 2 } : nil
             link.update { $0.reopenWidth = width }
             link.update { $0.mario128 = false; $0.stagePlace = nil }
-            link.update { $0.on = false; $0.head = nil; $0.facing = nil; $0.debugRelease = nil; $0.geometry = nil; $0.hands = []; $0.picks = []; $0.chest = nil; $0.figures = [] }
+            link.update { $0.on = false; $0.frameRate = 0; $0.head = nil; $0.facing = nil; $0.debugRelease = nil; $0.geometry = nil; $0.hands = []; $0.picks = []; $0.chest = nil; $0.figures = [] }
             link.onClose?()
             tracking.cancel()
             session.stop()
@@ -226,6 +232,7 @@ final class ImmersiveRenderer: @unchecked Sendable {
 
         applyOptions()
         let time = Self.seconds(LayerRenderer.Clock.Instant.epoch.duration(to: drawable.frameTiming.presentationTime))
+        measureFrameRate(presenting: time)
         let anchor = world.state == .running ? world.queryDeviceAnchor(atTimestamp: time) : nil
         for drawable in drawables { drawable.deviceAnchor = anchor }
         // (no tracking, as in the simulator before it starts: a head standing at the origin)
@@ -1001,6 +1008,19 @@ final class ImmersiveRenderer: @unchecked Sendable {
         return (c, d)
     }
 
+    /// The headset's frame rate, from the time between its frames' presentations (a frame dropped, twice it, left out),
+    /// told the game when it changes
+    private func measureFrameRate(presenting time: TimeInterval) {
+        defer { lastPresentation = time }
+        guard let last = lastPresentation, time > last, time - last < frameInterval * 1.5 else { return }
+        frameInterval += (time - last - frameInterval) * 0.05
+        let rate = (1 / frameInterval).rounded()
+        if abs(rate - toldFrameRate) >= 5 {
+            toldFrameRate = rate
+            link.update { $0.frameRate = rate }
+        }
+    }
+
     private static func seconds(_ duration: Duration) -> TimeInterval {
         let (s, attoseconds) = duration.components
         return Double(s) + Double(attoseconds) * 1e-18
@@ -1185,6 +1205,9 @@ final class RoomLink: @unchecked Sendable {
         /// (from the game) Mario 128 in your room: 0 not yet, 1 held, 2 put down; and how many Marios
         var stageRoom: Int32 = 0
         var stageCount: Int32 = 0
+        /// The headset's frames a second (90, 100 or 120), for the game to draw as many (GameHost.framesPerTick);
+        /// 0 until it's known
+        var frameRate: Double = 0
     }
     private let state = OSAllocatedUnfairLock(initialState: State())
     /// Called (on the room's thread) when the room closes

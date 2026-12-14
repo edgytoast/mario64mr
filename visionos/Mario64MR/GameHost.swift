@@ -100,6 +100,10 @@ final class GameHost {
         let demo = ProcessInfo.processInfo.arguments.contains("-demo")
         let carryDemo = ProcessInfo.processInfo.arguments.contains("-carry")
         let cartDemo = ProcessInfo.processInfo.arguments.contains("-cart")
+        // (-frames-a-tick <n>: the room's frames a game tick, whatever the headset's rate, to compare them)
+        let framesATick = CommandLine.arguments.firstIndex(of: "-frames-a-tick").flatMap {
+            $0 + 1 < CommandLine.arguments.count ? Int(CommandLine.arguments[$0 + 1]) : nil
+        }.map { max(1, min(8, $0)) }
         #endif
         #if DEBUG
         // (-character <n>: played as them from the start, to see them without the button)
@@ -263,29 +267,38 @@ final class GameHost {
             if let samples = sm64unity_audio(&count), count > 0 {
                 audio.push(samples, count: Int(count))
             }
-            // 60 fps build: the tick drew the frame between the last tick and this one, shown now; render_current
-            // draws this tick's own, shown half a tick later
+            // 60 fps build: the tick drew the frame halfway between the last tick and this one. The room shows as
+            // many frames a tick as the headset does (3 at 90 Hz, 4 at 120: Self.framesPerTick), evenly between the
+            // last tick and this one, the last this tick's own (sm64unity_render_at); without the room, two: the
+            // tick's and this one's. Each shown in turn, the first now.
             let tickEnd = PerfLog.now
             perf.add("step + between frame", tickEnd - tickStart)
-            var between = maker.make()
-            between.title = titleFrame
-            perf.add("handoff", PerfLog.now - tickEnd)
             var marioState = [Float](repeating: 0, count: 8)
-            if sm64unity_mario(&marioState) != 0, sm64unity_carry_mode() < 2 {
-                between.mario = SIMD3(marioState[0], marioState[1], marioState[2])
-            }
-            let currentStart = PerfLog.now
-            if sm64unity_interpolates() == 1, sm64unity_render_current() == 1 {
-                perf.add("current frame", PerfLog.now - currentStart)
+            let mario = sm64unity_mario(&marioState) != 0 && sm64unity_carry_mode() < 2
+                ? SIMD3(marioState[0], marioState[1], marioState[2]) : nil
+            var perTick = sm64unity_interpolates() == 1 ? (room.on ? Self.framesPerTick(room.frameRate) : 2) : 1
+            #if DEBUG
+            if room.on, sm64unity_interpolates() == 1, let framesATick { perTick = framesATick }
+            #endif
+            var frames: [GameFrame] = []
+            for k in 1...perTick {
+                let drawStart = PerfLog.now
+                if perTick > 1, 2 * k != perTick {  // (else the tick's own: halfway, or the only one)
+                    let t = Float(k) / Float(perTick)
+                    guard sm64unity_render_at(t) == 1 else { break }
+                    perf.add("frames between", PerfLog.now - drawStart)
+                }
                 let handoff = PerfLog.now
-                var current = maker.make()
+                var frame = maker.make()
                 perf.add("handoff", PerfLog.now - handoff)
-                current.title = titleFrame
-                current.mario = between.mario
-                output.publish(between, then: current, after: period / 2)
-            } else {
-                output.publish(between)
+                frame.title = titleFrame
+                frame.mario = mario
+                frames.append(frame)
             }
+            guard let between = frames.last else {
+                return fail("The game stopped drawing (bridge error \(sm64unity_error()))")
+            }
+            output.publish(frames, every: period / Double(perTick))
             frame += 1
             if frame % 15 == 0 {
                 let (stage, batches, queued) = (Int(sm64unity_stage()), between.draws.count, audio.buffered)
@@ -297,10 +310,16 @@ final class GameHost {
             }
             perf.add("busy", PerfLog.now - tickStart)
             if PerfLog.now > deadline + period { perf.count("late") }
-            perf.step(extra: "\(between.draws.count) batches, \((between.vertices?.length ?? 0) / 4000)k floats"
+            perf.step(extra: "\(perTick) frames a tick, \(between.draws.count) batches, \((between.vertices?.length ?? 0) / 4000)k floats"
                       + (PerfLog.compare ? ", joining \(joining ? "on" : "off")" : ""))
             sleep(until: &deadline, period: period)
         }
+    }
+
+    /// How many frames the game draws a tick (30 a second) for the room, at the headset's frame rate: 3 at 90 Hz
+    /// (and 100), 4 at 120; 2 (60 a second) before it's known
+    static func framesPerTick(_ frameRate: Double) -> Int {
+        frameRate > 0 ? max(2, min(4, Int((frameRate / 30).rounded()))) : 2
     }
 
     private func sleep(until deadline: inout TimeInterval, period: TimeInterval) {

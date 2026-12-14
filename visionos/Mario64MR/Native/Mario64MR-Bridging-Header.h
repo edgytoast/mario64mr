@@ -18,6 +18,8 @@ int sm64unity_init(const char *save_path);
 int sm64unity_tick(uint16_t buttons, int8_t stick_x, int8_t stick_y);
 int sm64unity_interpolates(void);
 int sm64unity_render_current(void);
+// (any frame between the last game frame, t 0, and this one, t 1: the tick drew 0.5; in order of t, after a tick)
+int sm64unity_render_at(float t);
 // (unity_bridge.c: a frame's like batches joined into one, on by default; off, to compare)
 void sm64unity_join_batches(int on);
 int sm64unity_error(void);

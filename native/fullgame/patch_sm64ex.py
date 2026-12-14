@@ -10,6 +10,7 @@ import struct
 import subprocess
 from pathlib import Path
 
+import interpolate_at
 import stage_gen
 
 HERE = Path(__file__).resolve().parent
@@ -166,7 +167,7 @@ def prepare(root, rom, sixty=True, external_data=True):
                             '    gfx_end_frame();\n}\n\nint unity_sixty = 1;\nvoid produce_current_frame(void) {\n'
                             '    gfx_start_frame();\n    patch_interpolations();')
     else:
-        main += '\nint unity_sixty = 0;\nvoid produce_current_frame(void) {}\n'
+        main += '\nint unity_sixty = 0;\nvoid produce_current_frame(void) {}\nvoid produce_interpolated_frame(float t) { (void) t; }\n'
     (root / "src/pc/pc_main.c").write_text(main)
     controller = original("src/pc/controller/controller_entry_point.c")
     controller = '#include "pc/unity_bridge.h"\n' + controller
@@ -792,3 +793,6 @@ Gfx *geo_offset_klepto_held_object(""")
         raise ValueError("Invalid ROM audio sequence table")
     (root / "sound/sequences/00_sound_player.m64").write_bytes(rom[table + offset:table + offset + size])
     (root / "sound/sequences/00_sound_player.s").unlink(missing_ok=True)
+    # Frames at any moment between two game frames (sm64unity_render_at), from the files as made above
+    if sixty:
+        interpolate_at.apply(root)

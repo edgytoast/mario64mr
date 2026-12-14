@@ -180,25 +180,28 @@ final class GameFrameMaker {
     }
 }
 
-/// The frames handed from the game thread to the renderer. In the 60 fps build each game tick gives two: the frame
-/// between the last tick and this one, shown now, and this tick's own, shown half a tick later.
+/// The frames handed from the game thread to the renderer: each game tick gives one or more, evenly between the
+/// last tick and this one (GameHost: two in the 60 fps build, more for the room at the headset's rate), the first
+/// shown now and each of the rest an interval after the one before it.
 final class GameFrames: @unchecked Sendable {
     private struct State {
         var current: GameFrame?
-        var next: (frame: GameFrame, at: TimeInterval)?
+        var next: [(frame: GameFrame, at: TimeInterval)] = []
     }
     private let state = OSAllocatedUnfairLock(uncheckedState: State())
 
-    func publish(_ frame: GameFrame, then next: GameFrame? = nil, after delay: TimeInterval = 0) {
-        let at = Date.now.timeIntervalSinceReferenceDate + delay
-        state.withLockUnchecked { $0.current = frame; $0.next = next.map { ($0, at) } }
+    func publish(_ frames: [GameFrame], every interval: TimeInterval) {
+        guard let first = frames.first else { return }
+        let now = Date.now.timeIntervalSinceReferenceDate
+        let next = frames.dropFirst().enumerated().map { ($0.element, now + Double($0.offset + 1) * interval) }
+        state.withLockUnchecked { $0.current = first; $0.next = next }
     }
 
     /// The newest frame due by now
     func latest() -> GameFrame? {
         let now = Date.now.timeIntervalSinceReferenceDate
         return state.withLockUnchecked { state in
-            if let next = state.next, next.at <= now { state.current = next.frame; state.next = nil }
+            while let next = state.next.first, next.at <= now { state.current = next.frame; state.next.removeFirst() }
             return state.current
         }
     }
