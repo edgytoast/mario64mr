@@ -9,3 +9,5 @@ __pycache__/
 
 # Your own art for the disc stage (see native/fullgame/stage_gen.py), kept out of the repo
 native/fullgame/stage/local/
+# The disc straightener, a local tool for making that art from your own frames
+native/fullgame/stage_straighten.html
