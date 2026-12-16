@@ -126,7 +126,6 @@ SCENERIES = [
     "Castle Grounds",
     "Castle Courtyard",
     "Bob-omb Battlefield",
-    "Whomp's Fortress",
     "Jolly Roger Bay",
     "Cool, Cool Mountain",
     "Lethal Lava Land",

@@ -250,7 +250,7 @@ final class GameRenderer: NSObject, MTKViewDelegate {
             guard prepare(draw, encoder: encoder, state: &state) else { continue }
             let sky = draw.tag == Scenery.skyTag
             let key = draw.projectionKey
-            let unprojected = cache[key] ?? draw.projection.inverse
+            let unprojected = cache[key] ?? frame.unprojection(draw)
             cache[key] = unprojected
             state.setRoom(RoomDraw(roomFromClip: (sky ? roomFromSky : roomFromWorld) * unprojected,
                                    kind: SIMD4(sky ? 1 : 0, 0, 0, 0)), encoder: encoder)

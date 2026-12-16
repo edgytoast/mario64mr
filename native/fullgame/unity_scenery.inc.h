@@ -38,7 +38,6 @@ extern const Gfx castle_courtyard_seg7_dl_070048B8[], castle_courtyard_seg7_dl_0
     castle_courtyard_seg7_dl_07005938[];
 extern const Gfx bob_seg7_dl_07004390[], bob_seg7_dl_07009D80[], bob_seg7_dl_0700A470[], bob_seg7_dl_0700A920[],
     bob_seg7_dl_0700DD18[], bob_seg7_dl_0700E338[];
-extern const Gfx wf_seg7_dl_070050C8[], wf_seg7_dl_070052B8[], wf_seg7_dl_07005538[], wf_seg7_dl_07005690[];
 extern const Gfx jrb_seg7_dl_07002FD0[], jrb_seg7_dl_07004940[], jrb_seg7_dl_07004C78[], jrb_seg7_dl_070058C8[],
     jrb_seg7_dl_070069B0[], jrb_seg7_dl_07007570[], jrb_seg7_dl_07007718[];
 extern const Gfx ccm_seg7_dl_0700B090[], ccm_seg7_dl_0700B1D8[], ccm_seg7_dl_0700C380[], ccm_seg7_dl_0700D578[],
@@ -51,7 +50,9 @@ extern const Gfx ttm_seg7_dl_0700A120[], ttm_seg7_dl_0700A2E0[];
 extern const Gfx thi_seg7_dl_07005260[], thi_seg7_dl_07006968[], thi_seg7_dl_07007008[], thi_seg7_dl_070072E8[],
     thi_seg7_dl_070073C0[];
 
-/* (each area's geo.inc.c, in its order; MARIO_POS from each level's script.c). The menu's names for them: patch_sm64ex.py's
+/* (each area's geo.inc.c, in its order; MARIO_POS from each level's script.c, where Mario lands entering it, the
+ * courtyard's turned round to face into it rather than the castle wall). Not Whomp's Fortress: the fortress is
+ * objects the level places, not its area's geometry. The menu's names for them: patch_sm64ex.py's
  * SCENERIES, after its first (your room), in this order */
 static const struct UnityScenery unity_sceneries[] = {
     { "Castle Grounds", BACKGROUND_OCEAN_SKY, { -1328, 260, 4664 }, 180, {
@@ -59,16 +60,13 @@ static const struct UnityScenery unity_sceneries[] = {
         { LAYER_ALPHA, castle_grounds_seg7_dl_0700A860 }, { LAYER_TRANSPARENT_DECAL, castle_grounds_seg7_dl_0700B1D0 },
         { LAYER_ALPHA, castle_grounds_seg7_dl_0700BA20 }, { LAYER_OPAQUE_DECAL, castle_grounds_seg7_dl_0700C430 },
         { LAYER_OPAQUE, castle_grounds_seg7_dl_0700C210 } } },
-    { "Castle Courtyard", BACKGROUND_OCEAN_SKY, { -14, 0, -201 }, 0, {
+    { "Castle Courtyard", BACKGROUND_OCEAN_SKY, { -14, 0, -201 }, 180, {
         { LAYER_OPAQUE, castle_courtyard_seg7_dl_070048B8 }, { LAYER_TRANSPARENT_DECAL, castle_courtyard_seg7_dl_07005698 },
         { LAYER_ALPHA, castle_courtyard_seg7_dl_07005938 } } },
     { "Bob-omb Battlefield", BACKGROUND_OCEAN_SKY, { -6558, 0, 6464 }, 135, {
         { LAYER_OPAQUE, bob_seg7_dl_07004390 }, { LAYER_OPAQUE, bob_seg7_dl_07009D80 },
         { LAYER_TRANSPARENT_DECAL, bob_seg7_dl_0700A470 }, { LAYER_ALPHA, bob_seg7_dl_0700A920 },
         { LAYER_OPAQUE, bob_seg7_dl_0700DD18 }, { LAYER_OPAQUE, bob_seg7_dl_0700E338 } } },
-    { "Whomp's Fortress", BACKGROUND_BELOW_CLOUDS, { 2600, 256, 5120 }, 90, {
-        { LAYER_OPAQUE, wf_seg7_dl_070050C8 }, { LAYER_OPAQUE_DECAL, wf_seg7_dl_070052B8 },
-        { LAYER_TRANSPARENT_DECAL, wf_seg7_dl_07005538 }, { LAYER_TRANSPARENT, wf_seg7_dl_07005690 } } },
     { "Jolly Roger Bay", BACKGROUND_ABOVE_CLOUDS, { -6750, 1126, 1482 }, 90, {
         { LAYER_ALPHA, jrb_seg7_dl_07002FD0 }, { LAYER_OPAQUE, jrb_seg7_dl_07004940 }, { LAYER_OPAQUE, jrb_seg7_dl_07004C78 },
         { LAYER_OPAQUE, jrb_seg7_dl_070058C8 }, { LAYER_OPAQUE, jrb_seg7_dl_070069B0 }, { LAYER_OPAQUE, jrb_seg7_dl_07007570 },

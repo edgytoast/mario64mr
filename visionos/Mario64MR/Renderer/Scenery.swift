@@ -9,8 +9,8 @@ struct Scenery {
     /// Which course (sm64unity_scenery_name)
     var index: Int32
     var frame: GameFrame
-    /// Where you stand (game units: on the ground under the level's start), and the way you face there (radians,
-    /// the game's yaw: 0 towards +z, then towards +x)
+    /// Where you stand (game units: on the ground where Mario lands entering the level), and the way you face there
+    /// (radians, the game's yaw: 0 towards +z, then towards +x)
     var spot: SIMD3<Float>
     var yaw: Float
 
@@ -26,20 +26,28 @@ struct Scenery {
         guard sm64unity_scenery_spot(index, &spot) == 1, sm64unity_scenery_capture(index) == 1 else { return nil }
         let frame = maker.make()
         let start = SIMD3(spot[0], spot[1], spot[2])
-        let ground = frame.ground(under: SIMD2(start.x, start.z), below: start.y + 200) ?? start.y
+        // (the level's start is on the ground or just above it; entering, Mario drops in from 1000 units above it)
+        let ground = frame.ground(under: SIMD2(start.x, start.z), below: start.y + 1000) ?? start.y
         return Scenery(index: index, frame: frame, spot: SIMD3(start.x, ground, start.z),
                        yaw: spot[3] * .pi / 180)
     }
 }
 
 extension GameFrame {
-    /// The highest of the level's surfaces (draws tagged 0) under the point (x, z, game units) and below `top`
+    /// A draw's clip space back to its own (the game's world, for the course's): its projection undone, and the x
+    /// narrowing the PC port gives the game's 4:3 in a wider window (RoomPlacement.xScale)
+    func unprojection(_ draw: Draw) -> simd_float4x4 {
+        (simd_float4x4(diagonal: SIMD4(RoomPlacement.xScale(size), 1, 1, 1)) * draw.projection).inverse
+    }
+
+    /// The highest of the level's floors (draws tagged 0, facing up or down: either way round) under the point (x, z,
+    /// game units) and below `top`
     func ground(under p: SIMD2<Float>, below top: Float) -> Float? {
         guard let vertices else { return nil }
         let floats = vertices.contents().bindMemory(to: Float.self, capacity: vertices.length / 4)
         var best: Float?
         for draw in draws where draw.tag == 0 && draw.floatsPerVertex >= 4 {
-            let worldFromClip = draw.projection.inverse
+            let worldFromClip = unprojection(draw)
             func at(_ i: Int) -> SIMD3<Float> {
                 let v = floats + draw.firstFloat + i * draw.floatsPerVertex
                 let w = worldFromClip * SIMD4(v[0], v[1], v[2], v[3])
@@ -51,7 +59,7 @@ extension GameFrame {
                 i += 3
                 // (the point inside the triangle seen from above, and the triangle's height there)
                 let d = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z)
-                guard abs(d) > 1e-6 else { continue }
+                guard abs(d) > 1e-6, abs(simd_normalize(simd_cross(b - a, c - a)).y) > 0.5 else { continue }
                 let u = ((b.z - c.z) * (p.x - c.x) + (c.x - b.x) * (p.y - c.z)) / d
                 let v = ((c.z - a.z) * (p.x - c.x) + (a.x - c.x) * (p.y - c.z)) / d
                 guard u >= 0, v >= 0, u + v <= 1 else { continue }

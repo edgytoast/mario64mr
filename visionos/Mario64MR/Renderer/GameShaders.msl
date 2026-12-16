@@ -565,12 +565,12 @@ fragment float4 scenery_laid_fragment(float4 position [[position]], texture2d<fl
     return color.read(uint2(position.xy));
 }
 
-// Its depth, where nothing nearer is and it shows (the compositor takes what's left at 0 as empty)
+// Its depth, where nothing nearer is and it shows: the sky's (which writes none) far beyond everything, as the
+// game's sky in the room is (the compositor takes what's left at 0 as nothing drawn, and shows your room there)
 struct SceneryDepth { float depth [[depth(any)]]; };
 fragment SceneryDepth scenery_depth_fragment(float4 position [[position]], texture2d<float> color [[texture(0)]],
                                              depth2d<float> depth [[texture(1)]]) {
     uint2 at = uint2(position.xy);
-    float d = depth.read(at);
-    if (d <= 0 || color.read(at).a < 0.02) discard_fragment();
-    return { d };
+    if (color.read(at).a < 0.02) discard_fragment();
+    return { max(depth.read(at), 1e-6) };
 }

@@ -130,15 +130,17 @@ final class Surroundings {
         }
     }
 
-    /// The course in the room: its spot on the floor (y 0) under your head, turned so that the way you look is the
-    /// way the level faces you there; kept while it's the same course
+    /// The course in the room: its spot on the floor under your head (as the room has it: ARKit's origin is on the
+    /// floor; the simulator's at the head), turned so that the way you look is the way the level faces you there;
+    /// kept while it's the same course
     private func placement(_ scenery: Scenery, head: simd_float4x4)
         -> (roomFromWorld: simd_float4x4, turn: simd_float4x4) {
         if let placed, placed.index == scenery.index { return (placed.roomFromWorld, placed.turn) }
         let forward = -SIMD2(head.columns.2.x, head.columns.2.z)
         let look = simd_length(forward) > 1e-3 ? atan2(forward.x, forward.y) : 0
         let turn = simd_float4x4(yRotation: look - scenery.yaw)
-        let roomFromWorld = simd_float4x4(translation: SIMD3(head.columns.3.x, 0, head.columns.3.z)) * turn
+        let floor = min(0, head.columns.3.y - 1.5)
+        let roomFromWorld = simd_float4x4(translation: SIMD3(head.columns.3.x, floor, head.columns.3.z)) * turn
             * simd_float4x4(scale: 1 / Scenery.unitsPerMetre) * simd_float4x4(translation: -scenery.spot)
         placed = (scenery.index, roomFromWorld, turn)
         return (roomFromWorld, turn)
