@@ -1,7 +1,7 @@
 import Metal
 import simd
 
-/// The surroundings' course (Options › Graphics › Surroundings): one of the game's levels, whole and at rest, drawn
+/// The surroundings' course (Options › Room › Surroundings): one of the game's levels, whole and at rest, drawn
 /// once by the game as a frame of its own (sm64unity_scenery_capture, unity_scenery.inc.h), for the room's renderer
 /// to stand you in (Surroundings). Its sky's draws are tagged 7, through no projection; the level's through an
 /// orthographic one holding the whole world, so each comes back to the game's world through its projection undone.

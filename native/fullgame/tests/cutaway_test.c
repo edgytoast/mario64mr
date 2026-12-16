@@ -1,4 +1,4 @@
-/* Headless test of Graphics › Diorama walls (unity_mr.c's unity_cutaway): in a diorama, triangles culled from behind
+/* Headless test of Game › Diorama walls (unity_mr.c's unity_cutaway): in a diorama, triangles culled from behind
  * are left out when they face away from your head, and the level's walls between your eyes and Mario are left out;
  * the rest is drawn, and nothing changes with the option off or outside a diorama.
  * And the pause menu's reported (sm64unity_menu), for the host to show it over a diorama, and the level and area

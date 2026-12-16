@@ -29,7 +29,10 @@ MR_STRINGS = """
 #define TEXT_MR_SHARPENING   _("Sharpening")
 #define TEXT_MR_DEFAULTS     _("Back to defaults")
 #define TEXT_MR_HANDS        _("Hands")
-#define TEXT_MR_ROOM_MESH    _("Room")
+#define TEXT_MR_ROOM_MESH    _("Room mesh")
+#define TEXT_MR_GAME_MENU    _("GAME")
+#define TEXT_MR_ROOM_MENU    _("ROOM")
+#define TEXT_MR_HANDS_MENU   _("HANDS")
 #define TEXT_MR_FORGET_ROOM  _("Forget the room")
 #define TEXT_MR_DIORAMA_WALLS _("Diorama walls")
 #define TEXT_MR_START_IN     _("Start in")
@@ -330,7 +333,7 @@ def prepare(root, rom, sixty=True, external_data=True):
                        '    if (!unity_is_mr() && (v1->clip_rej & v2->clip_rej & v3->clip_rej)) {')
     gfx = replace_once(gfx, '    if ((rsp.geometry_mode & G_CULL_BOTH) != 0) {',
                        '    if (!unity_is_mr() && (rsp.geometry_mode & G_CULL_BOTH) != 0) {')
-    # A diorama is seen from outside: its walls can be cut away from your eyes (unity_cutaway, Graphics › Diorama
+    # A diorama is seen from outside: its walls can be cut away from your eyes (unity_cutaway, Game › Diorama
     # walls), so each vertex is kept in the camera's view space too, where your head is given (sm64unity_billboards)
     gfx = 'extern int unity_cutaway(const float *a, const float *b, const float *c, int cullsBack, int perspective);\n' + gfx
     gfx = replace_once(gfx, '    float x, y, z, w;\n    float u, v;', '    float x, y, z, w;\n    float vx, vy, vz;\n    float u, v;')
@@ -745,6 +748,14 @@ Gfx *geo_offset_klepto_held_object(""")
     options = options[:start] + '#include "pc/unity_options.inc.h"\n' + options[end:]
     options = replace_once(options, "        if (!Cheats.EnableCheats) {", "        if (0) { // (the cheats menu is always there)")
     options = replace_once(options, "        controller_reconfigure(); // rebind using new config values\n        configfile_save(configfile_name());\n", "")
+    # The D-pad moves through the menu as the stick does: up and down choose, left and right change
+    options = replace_once(options, "    if (ABS(gPlayer1Controller->stickY) > 60) {", """    u16 jpad = gPlayer1Controller->buttonDown;
+    s32 menuY = (jpad & U_JPAD) ? 127 : (jpad & D_JPAD) ? -128 : gPlayer1Controller->stickY;
+    s32 menuX = (jpad & R_JPAD) ? 127 : (jpad & L_JPAD) ? -128 : gPlayer1Controller->stickX;
+    if (ABS(menuY) > 60) {""")
+    options = replace_once(options, "            if (gPlayer1Controller->stickY >= 60) {", "            if (menuY >= 60) {")
+    options = replace_once(options, "    } else if (ABS(gPlayer1Controller->stickX) > 60) {", "    } else if (ABS(menuX) > 60) {")
+    options = replace_once(options, "            if (gPlayer1Controller->stickX >= 60)", "            if (menuX >= 60)")
     (root / "src/game/options_menu.c").write_text(options)
     strings = original("include/text_options_strings.h.in")
     named = re.findall(r'^    \{ "([^"]+)",', (HERE / "unity_character.inc.h").read_text(), re.M)

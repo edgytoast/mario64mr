@@ -2,7 +2,7 @@ import CompositorServices
 import Metal
 import simd
 
-/// What your room gives way to (Options › Graphics › Surroundings): one of the game's courses all round you, behind
+/// What your room gives way to (Options › Room › Surroundings): one of the game's courses all round you, behind
 /// everything the room draws, so the window, Mario and the rest show over it wherever they are. (Not the Digital
 /// Crown's progressive immersion: visionOS shows nothing of the space outside the Crown's portal, the window too.)
 /// - For each eye, the course is drawn as the game's draws are (GameRenderer.encodeScenery) into a picture of its

@@ -24,6 +24,9 @@ static const u8 mrMenuStr[][32] = {
     { TEXT_MR_START_IN },
     { TEXT_MR_SURROUNDINGS },
     { TEXT_MR_ROOM_NEARBY },
+    { TEXT_MR_GAME_MENU },
+    { TEXT_MR_ROOM_MENU },
+    { TEXT_MR_HANDS_MENU },
 };
 
 static const u8 mrRateStr[][8] = { { TEXT_MR_72HZ }, { TEXT_MR_80HZ }, { TEXT_MR_90HZ }, { TEXT_MR_120HZ } };
@@ -86,7 +89,9 @@ static void mr_forget_room(UNUSED struct Option *self, s32 arg) {
 }
 #endif
 
-/* (Vision Pro, MR_VISIONOS: the refresh rate and sharpening are the headset's own, left out) */
+/* The menus, by what they're about: GRAPHICS the picture alone (all Back to defaults puts back), GAME how Mario and
+ * the game look, ROOM (Vision Pro) your room and what's round it, then SOUND and CHEATS. (Vision Pro, MR_VISIONOS:
+ * the refresh rate and sharpening are the headset's own, left out) */
 static struct Option optsGraphics[] = {
 #ifndef MR_VISIONOS
     DEF_OPT_CHOICE( mrMenuStr[4], &gUnityOptions[UNITY_OPT_REFRESH], mrRateChoices ),
@@ -98,18 +103,25 @@ static struct Option optsGraphics[] = {
 #ifndef MR_VISIONOS
     DEF_OPT_CHOICE( mrMenuStr[9], &gUnityOptions[UNITY_OPT_SHARPENING], mrSharpenChoices ),
 #endif
+    DEF_OPT_BUTTON( mrMenuStr[10], mr_defaults ),
+};
+
+static struct Option optsGame[] = {
     DEF_OPT_CHOICE( mrMenuStr[14], &gUnityOptions[UNITY_OPT_CHARACTER], mrCharacterChoices ),
     DEF_OPT_CHOICE( mrMenuStr[11], &gUnityOptions[UNITY_OPT_HANDS], mrHandsChoices ),
     DEF_OPT_CHOICE( mrMenuStr[15], &gUnityOptions[UNITY_OPT_DIORAMA_WALLS], mrWallsChoices ),
+    DEF_OPT_CHOICE( mrMenuStr[2], &gUnityOptions[UNITY_OPT_HUD], mrToggleChoices ),
+};
+
 #ifdef MR_VISIONOS
-    DEF_OPT_CHOICE( mrMenuStr[12], &gUnityOptions[UNITY_OPT_ROOM_MESH], mrRoomMeshChoices ),
+static struct Option optsRoom[] = {
     DEF_OPT_CHOICE( mrMenuStr[16], &gUnityOptions[UNITY_OPT_START_DIORAMA], mrStartInChoices ),
     DEF_OPT_CHOICE( mrMenuStr[17], &gUnityOptions[UNITY_OPT_SURROUNDINGS], mrSceneryChoices ),
     DEF_OPT_CHOICE( mrMenuStr[18], &gUnityOptions[UNITY_OPT_ROOM_NEARBY], mrNearbyChoices ),
+    DEF_OPT_CHOICE( mrMenuStr[12], &gUnityOptions[UNITY_OPT_ROOM_MESH], mrRoomMeshChoices ),
     DEF_OPT_BUTTON( mrMenuStr[13], mr_forget_room ),
-#endif
-    DEF_OPT_BUTTON( mrMenuStr[10], mr_defaults ),
 };
+#endif
 
 static struct Option optsAudio[] = {
     DEF_OPT_SCROLL( optsAudioStr[0], &gUnityOptions[UNITY_OPT_MASTER_VOLUME], 0, MAX_VOLUME, 1 ),
@@ -129,6 +141,14 @@ static const u8 mrHandCheatStr[][32] = {
     { TEXT_MR_CHEST },
 };
 
+static struct Option optsHandCheats[] = {
+    DEF_OPT_TOGGLE( mrHandCheatStr[0], &gUnityHandCheats[UNITY_HAND_COLLECT] ),
+    DEF_OPT_TOGGLE( mrHandCheatStr[1], &gUnityHandCheats[UNITY_HAND_SQUASH] ),
+    DEF_OPT_TOGGLE( mrHandCheatStr[2], &gUnityHandCheats[UNITY_HAND_PICK_UP] ),
+    DEF_OPT_TOGGLE( mrHandCheatStr[3], &gUnityHandCheats[UNITY_HAND_CHEST] ),
+};
+static struct SubMenu menuHandCheats = DEF_SUBMENU( mrMenuStr[21], optsHandCheats );
+
 static struct Option optsCheats[] = {
     DEF_OPT_TOGGLE( optsCheatsStr[0], &Cheats.EnableCheats ),
     DEF_OPT_TOGGLE( optsCheatsStr[1], &Cheats.MoonJump ),
@@ -139,20 +159,24 @@ static struct Option optsCheats[] = {
     DEF_OPT_TOGGLE( optsCheatsStr[6], &Cheats.ExitAnywhere ),
     DEF_OPT_TOGGLE( optsCheatsStr[7], &Cheats.HugeMario ),
     DEF_OPT_TOGGLE( optsCheatsStr[8], &Cheats.TinyMario ),
-    DEF_OPT_TOGGLE( mrHandCheatStr[0], &gUnityHandCheats[UNITY_HAND_COLLECT] ),
-    DEF_OPT_TOGGLE( mrHandCheatStr[1], &gUnityHandCheats[UNITY_HAND_SQUASH] ),
-    DEF_OPT_TOGGLE( mrHandCheatStr[2], &gUnityHandCheats[UNITY_HAND_PICK_UP] ),
-    DEF_OPT_TOGGLE( mrHandCheatStr[3], &gUnityHandCheats[UNITY_HAND_CHEST] ),
+    DEF_OPT_SUBMENU( mrMenuStr[21], &menuHandCheats ),
 };
 
 static struct SubMenu menuGraphics = DEF_SUBMENU( mrMenuStr[0], optsGraphics );
+static struct SubMenu menuGame     = DEF_SUBMENU( mrMenuStr[19], optsGame );
+#ifdef MR_VISIONOS
+static struct SubMenu menuRoom     = DEF_SUBMENU( mrMenuStr[20], optsRoom );
+#endif
 static struct SubMenu menuAudio    = DEF_SUBMENU( mrMenuStr[1], optsAudio );
 static struct SubMenu menuCheats   = DEF_SUBMENU( menuStr[6], optsCheats );
 
 static struct Option optsMain[] = {
     DEF_OPT_SUBMENU( mrMenuStr[0], &menuGraphics ),
+    DEF_OPT_SUBMENU( mrMenuStr[19], &menuGame ),
+#ifdef MR_VISIONOS
+    DEF_OPT_SUBMENU( mrMenuStr[20], &menuRoom ),
+#endif
     DEF_OPT_SUBMENU( mrMenuStr[1], &menuAudio ),
-    DEF_OPT_CHOICE ( mrMenuStr[2], &gUnityOptions[UNITY_OPT_HUD], mrToggleChoices ),
     DEF_OPT_SUBMENU( menuStr[6], &menuCheats ),
     DEF_OPT_BUTTON ( mrMenuStr[3], mr_bring_back ),
 };

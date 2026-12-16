@@ -57,7 +57,7 @@ final class ImmersiveRenderer: @unchecked Sendable {
     private let planeFinder = PlaneFinder()
     private let roomStore = RoomStore()
     private let props: RoomProps
-    /// What your room gives way to (Options › Graphics › Surroundings)
+    /// What your room gives way to (Options › Room › Surroundings)
     private let surroundings: Surroundings?
     /// The game's flat picture of its level, each frame, for what it has between its camera and the window (painted
     /// on the glass: RoomProps.encodeWindowPicture)
@@ -82,7 +82,7 @@ final class ImmersiveRenderer: @unchecked Sendable {
     /// were looking as it left the level, as it is without a diorama (your hands on the face, pointing at the menus),
     /// the diorama waiting on its base meanwhile
     private var screenWindow: RoomPlacement?
-    /// Graphics › Start in: Diorama, done (once a launch: the Digital Crown out of it, the room opening again, opens
+    /// Room › Start in: Diorama, done (once a launch: the Digital Crown out of it, the room opening again, opens
     /// on the window)
     private static var startedInDiorama = false
     /// Mario 128 in your room, opened for it (RoomLink.mario128): no cartridge nor window, the stage on your table
@@ -366,7 +366,7 @@ final class ImmersiveRenderer: @unchecked Sendable {
             dioramaArea = gameFrame.area
             cartridge.enterDiorama()
         }
-        // Graphics › Start in: Diorama. The room opens on one: its base on the table in front of you (or, with none
+        // Room › Start in: Diorama. The room opens on one: its base on the table in front of you (or, with none
         // found in 3 s, the floor), the game in the window over it until a level rises out of it
         if !Self.startedInDiorama, diorama == nil, mario128 == nil, !mario128Mode, let since = startTime,
            (graphics ?? GameOptions.savedGraphics).startDiorama {
@@ -590,7 +590,7 @@ final class ImmersiveRenderer: @unchecked Sendable {
         perf.step(extra: "\(gameFrame?.draws.count ?? 0) game draws")
     }
 
-    /// Where a diorama started with the room goes (Graphics › Start in): on the highest table in front of you
+    /// Where a diorama started with the room goes (Room › Start in): on the highest table in front of you
     /// (a plane 30 cm to 1.4 m below your eyes, 45 cm to a metre ahead), else on `floor` (if given) 90 cm ahead
     private static func startSpot(eye: SIMD3<Float>, head: simd_float4x4, planes: [RoomPlane], floor: Float?) -> SIMD3<Float>? {
         var forward = -SIMD3(head.columns.2.x, 0, head.columns.2.z)

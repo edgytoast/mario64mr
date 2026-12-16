@@ -1,5 +1,5 @@
 /* The surroundings (Vision Pro: the host's Surroundings): one of the game's courses, whole and at rest, all round you
- * in place of your room (Options › Graphics › Surroundings). Included at the end of unity_bridge.c.
+ * in place of your room (Options › Room › Surroundings). Included at the end of unity_bridge.c.
  *
  * - A course is its area's own geometry: the display lists its area's geo layout draws, layer by layer (as the master
  *   lists do, geo_process_master_list_sub), with no objects, water or anything else the game makes as it runs.

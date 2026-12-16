@@ -262,7 +262,7 @@ An Xbox controller paired with the headset works too (A = A, X / B = B, triggers
 - On Vision Pro, pausing (or someone's words, a sign's) puts the game's screen on a panel where you're looking,
   a little below your eyes, with the pause menu and the options on it, until you go back to playing.
 - Walls don't hide the rooms: the ones on your side of a room are cut away, and so is any wall between you and
-  Mario, so you see in wherever you stand (Graphics › Diorama walls).
+  Mario, so you see in wherever you stand (Game › Diorama walls).
 - To leave, lift the base up off the table: the level sinks back into it and the window is back in your hand.
   On Vision Pro the diorama goes on through the whole game. Out of a level (the star select, the title, the file
   select) the game's in a window where you're looking, your hands on it as ever; then the next level rises out of
@@ -272,7 +272,7 @@ An Xbox controller paired with the headset works too (A = A, X / B = B, triggers
 **Options**
 
 Pause the game (START), then press **R** (one controller: tap B; two controllers: the left grip) for the options.
-Move with the stick, change with the stick left / right, A to pick, B to go back.
+Move with the stick or the D-pad, change with left / right, A to pick, B to go back.
 
 | Option | What it does |
 | --- | --- |
@@ -282,12 +282,14 @@ Move with the stick, change with the stick left / right, A to pick, B to go back
 | Graphics › Foveation | Draws the edges of your view at a lower resolution, to save power: off to high |
 | Graphics › Textures | The game's textures in the distance: as the N64 drew them (they shimmer far away), or smoothed with mipmaps and anisotropic filtering |
 | Graphics › Sharpening | The headset's own sharpening of the picture |
-| Graphics › Hands | Your hands over the window and in the level: Mario's white gloves, or your own (passthrough). Out in your room they're always your own |
-| Graphics › Character | Who Mario's played as: Mario, or anyone else who walks (Play as anyone, under Apple Vision Pro) |
-| Graphics › Diorama walls | Cut away (default): in a diorama, the walls and ceilings on your side of a room are left out so you see in, and so is any wall between you and Mario. Shown: every wall drawn |
-| Graphics › Defaults | Puts all the graphics options back as they were |
+| Graphics › Back to defaults | Puts all the graphics options back as they were |
+| Game › Character | Who Mario's played as: Mario, or anyone else who walks (Play as anyone, under Apple Vision Pro) |
+| Game › Hands | Your hands over the window and in the level: Mario's white gloves, or your own (passthrough). Out in your room they're always your own |
+| Game › Diorama walls | Cut away (default): in a diorama, the walls and ceilings on your side of a room are left out so you see in, and so is any wall between you and Mario. Shown: every wall drawn |
+| Game › HUD | The lives, coins and stars counters on or off |
+| Room | Vision Pro only: what the room opens on, the Surroundings (a course all round you) and how much of your room stays nearby, the room's scanned mesh, and Forget the room |
 | Sound | The music, sound effects and ambience volumes |
-| HUD | The lives, coins and stars counters on or off |
+| Cheats | The PC port's cheats, and under Hands what your hands can do in the game |
 | Bring Mario back | Puts Mario back where he last was in the game, if he gets stuck out in your room |
 
 Changes apply at once, and are kept for next time.
@@ -505,7 +507,7 @@ screen's face uses them too; Mario out in your room keeps the ROM's look, as do 
 The ROM itself can't be swapped in the app: the installer builds the game code from it, so it goes in when you
 build in Xcode.
 
-**Your room, remembered.** visionOS scans your room afresh every launch, and lets go of parts of it as you move about. Mario 64 MR keeps what it let go of, and saves the room every 20 seconds against a world anchor, which visionOS finds again the next time you're in the same room: the room from before comes back at once, filling in what the scan hasn't reached yet, and the room fills in more each time you play. Wherever the scan sees something again, its new view replaces the saved one; anything it hasn't seen again in 3 launches (furniture moved, or gone) is forgotten. Up to 8 rooms are kept, saved again as the room closes, and left out of backups. Options › Graphics › Forget the room wipes them all and starts afresh.
+**Your room, remembered.** visionOS scans your room afresh every launch, and lets go of parts of it as you move about. Mario 64 MR keeps what it let go of, and saves the room every 20 seconds against a world anchor, which visionOS finds again the next time you're in the same room: the room from before comes back at once, filling in what the scan hasn't reached yet, and the room fills in more each time you play. Wherever the scan sees something again, its new view replaces the saved one; anything it hasn't seen again in 3 launches (furniture moved, or gone) is forgotten. Up to 8 rooms are kept, saved again as the room closes, and left out of backups. Options › Room › Forget the room wipes them all and starts afresh.
 
 **Play as anyone.** Mario can be played as anyone in the game who walks: Goomba, Bob-omb, Toad, Peach, Yoshi, Koopa,
 Ukiki, Tuxie and the big penguin, Chuckya, Bully and Chill Bully, King Bob-omb, a Bob-omb Buddy, Spindrift, Monty Mole,
@@ -513,7 +515,7 @@ Mips, Moneybag, Scuttlebug, Heave-Ho, Mr. Blizzard, Bowser, Whomp and King Whomp
 Plant. Past the window's upper right corner stands a little figure of whoever you're playing as, slowly turning.
 Touch it with a fingertip, or look at it and pinch, and everyone stands in rows over the window's top; pinch one, or
 look at one and pinch, to play as them. In a diorama the button stands on the table on your left. On every headset
-it's also Options › Graphics › Character.
+it's also Options › Game › Character.
 - Each is their natural size: Bowser towers over where Mario would be, a Goomba is knee-high.
 - They move as Mario does (his moves, his reach, what can hurt him), with their own walk, run, jump and attack
   animations. Those with no legs (Thwomp, Chain Chomp, the Piranha Plant) hop along instead, leaning into it.

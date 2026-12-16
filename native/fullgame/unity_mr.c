@@ -91,7 +91,7 @@ EXPORT int sm64unity_menu(void) { return gMenuMode != -1 || gDialogID != -1 || o
  * next course starts again on Mario when it changes */
 EXPORT int sm64unity_area(void) { return gCurrLevelNum * 16 + gCurrAreaIndex; }
 
-/* Graphics › Diorama walls. A diorama is seen from outside, and from above: walls between you and the rooms hide
+/* Game › Diorama walls. A diorama is seen from outside, and from above: walls between you and the rooms hide
  * them. In MR the game's culling is off (gfx_pc.c: it would cull from the game camera), so each triangle is checked
  * here, from your head (billboard_at, in the camera's view space, as the vertices are):
  * - one culled from behind (G_CULL_BACK) and facing away from you is left out. Rooms (the castle's, the caves')
