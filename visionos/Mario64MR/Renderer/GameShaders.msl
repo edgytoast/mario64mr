@@ -496,3 +496,35 @@ fragment float4 title_fragment(TitleVaryings in [[stage_in]], constant TitleDraw
     // (premultiplied where it fades out: not blended; blended, its alpha only)
     return (flags & 2) == 0 ? float4(rgb * fade, fade) : float4(rgb, alpha * fade);
 }
+
+// ---------------------------------------------------------------- The surroundings (Surroundings.swift)
+// Both eyes in one pass (vertex amplification: the view mappings put each into its slice and viewport), behind what's
+// drawn, only where the Digital Crown's immersion mask is (the stencil)
+
+struct SurroundingsEyes {
+    float4x4 viewProjection[2];
+    float4x4 roomFromScene;
+};
+
+struct SurroundingsVaryings {
+    float4 position [[position]];
+    float3 color;
+    uint slice [[render_target_array_index]];
+    uint viewport [[viewport_array_index]];
+};
+
+vertex SurroundingsVaryings surroundings_vertex(uint vid [[vertex_id]], ushort eye [[amplification_id]],
+                                                const device float *v [[buffer(0)]],
+                                                constant SurroundingsEyes &eyes [[buffer(1)]]) {
+    SurroundingsVaryings out;
+    float3 p = float3(v[vid * 6], v[vid * 6 + 1], v[vid * 6 + 2]);
+    out.color = float3(v[vid * 6 + 3], v[vid * 6 + 4], v[vid * 6 + 5]);
+    out.position = eyes.viewProjection[eye] * (eyes.roomFromScene * float4(p, 1));
+    out.slice = 0;     // (the view mappings' offsets give each eye its own)
+    out.viewport = 0;
+    return out;
+}
+
+fragment float4 surroundings_fragment(SurroundingsVaryings in [[stage_in]]) {
+    return float4(in.color, 1);  // (linear, as the layer's sRGB colour wants it; opaque)
+}

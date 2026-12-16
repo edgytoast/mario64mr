@@ -45,6 +45,7 @@
 		B6D61905B2673091F5C50683 /* Mario64MRApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B76ACB4BACE212A1D0E7938D /* Mario64MRApp.swift */; };
 		C7FFD8449748C356EE1BE36B /* Cartridge-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = C95C75EC7A54139B664801C0 /* Cartridge-LICENSE.txt */; };
 		CCD398FFD74F9D436621B6C3 /* ImmersiveRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = E201BEFE8AF929559A79171F /* ImmersiveRenderer.swift */; };
+		E01C6CE7F9DFBC014052C179 /* Surroundings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2370E3C04F5093E48D107AE7 /* Surroundings.swift */; };
 		E093D695B090A938A776B98E /* CompositorServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CB1DD4AB1EC0CE1344AA1712 /* CompositorServices.framework */; };
 		E7D6770BB438D204A732EEAF /* RoomPlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F7340C8F92D6C1C7DB67773 /* RoomPlacement.swift */; };
 		E97462AE0FFE5BE1CCA1253B /* Cartridge.shell in Resources */ = {isa = PBXBuildFile; fileRef = 4206A5BD764056931B326463 /* Cartridge.shell */; };
@@ -77,6 +78,7 @@
 		106C8D9566DE1035288922AF /* GamePad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamePad.swift; sourceTree = "<group>"; };
 		194C5C257E8D09FFA5448CA8 /* RoomProps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomProps.swift; sourceTree = "<group>"; };
 		1A20CEB478FFE6DAFEB0B3C8 /* ZipArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZipArchive.swift; sourceTree = "<group>"; };
+		2370E3C04F5093E48D107AE7 /* Surroundings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Surroundings.swift; sourceTree = "<group>"; };
 		294CA9B017B6EA2F7E38A37C /* GameFrame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameFrame.swift; sourceTree = "<group>"; };
 		2C2672ABE4B89A324A247D8B /* OneEuroFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneEuroFilter.swift; sourceTree = "<group>"; };
 		2FCD3075E68D6C4E2FE208A9 /* ARKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ARKit.framework; path = System/Library/Frameworks/ARKit.framework; sourceTree = SDKROOT; };
@@ -260,6 +262,7 @@
 				FA91C4F5557E9231F3E72B88 /* RoomMesh.swift */,
 				7F7340C8F92D6C1C7DB67773 /* RoomPlacement.swift */,
 				194C5C257E8D09FFA5448CA8 /* RoomProps.swift */,
+				2370E3C04F5093E48D107AE7 /* Surroundings.swift */,
 				FBEDD99EFDFFEDB7B01AE4F8 /* TreasureChest.swift */,
 			);
 			path = Renderer;
@@ -374,6 +377,7 @@
 				E7D6770BB438D204A732EEAF /* RoomPlacement.swift in Sources */,
 				31D7F8F7465595A350AFD00F /* RoomProps.swift in Sources */,
 				A1D5135FB4D76F34960EC809 /* SpatialControllers.swift in Sources */,
+				E01C6CE7F9DFBC014052C179 /* Surroundings.swift in Sources */,
 				29C2520D71F9D7F771978A55 /* TexturePacks.swift in Sources */,
 				F11133D0BB78769A0F93253D /* TitleScreen.swift in Sources */,
 				552073DBB32DEC6105D49E01 /* TreasureChest.swift in Sources */,
