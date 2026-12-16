@@ -33,6 +33,7 @@ MR_STRINGS = """
 #define TEXT_MR_FORGET_ROOM  _("Forget the room")
 #define TEXT_MR_DIORAMA_WALLS _("Diorama walls")
 #define TEXT_MR_START_IN     _("Start in")
+#define TEXT_MR_SURROUNDINGS _("Surroundings")
 #define TEXT_MR_72HZ    _("72 Hz")
 #define TEXT_MR_80HZ    _("80 Hz")
 #define TEXT_MR_90HZ    _("90 Hz")
@@ -113,6 +114,29 @@ def character_strings():
     names = ", ".join('{ _("%s") }' % name for name in CHARACTERS)
     choices = ", ".join("mrCharacterStr[%d]" % i for i in range(len(CHARACTERS)))
     return "#define TEXT_MR_CHARACTERS %s\n#define MR_CHARACTER_CHOICES %s\n" % (names, choices)
+
+
+# The Surroundings option's choices: unity_scenery.inc.h's courses, in its order (unity_sceneries)
+SCENERIES = [
+    "Castle Grounds",
+    "Castle Courtyard",
+    "Bob-omb Battlefield",
+    "Whomp's Fortress",
+    "Jolly Roger Bay",
+    "Cool, Cool Mountain",
+    "Lethal Lava Land",
+    "Shifting Sand Land",
+    "Snowman's Land",
+    "Tall, Tall Mountain",
+    "Tiny-Huge Island",
+]
+
+
+def scenery_strings():
+    """The Surroundings option's choices, for the options menu: their names, and the list of them"""
+    names = ", ".join('{ _("%s") }' % name for name in SCENERIES)
+    choices = ", ".join("mrSceneryStr[%d]" % i for i in range(len(SCENERIES)))
+    return "#define TEXT_MR_SCENERIES %s\n#define MR_SCENERY_CHOICES %s\n" % (names, choices)
 
 
 def replace_once(text, old, new):
@@ -721,7 +745,7 @@ Gfx *geo_offset_klepto_held_object(""")
     if named != CHARACTERS:
         raise ValueError(f"unity_character.inc.h's characters {named} aren't patch_sm64ex.py's CHARACTERS {CHARACTERS}")
     strings = replace_once(strings, "#endif // TEXT_OPTIONS_STRINGS_H",
-                           MR_STRINGS + character_strings() + "\n#endif // TEXT_OPTIONS_STRINGS_H")
+                           MR_STRINGS + character_strings() + scenery_strings() + "\n#endif // TEXT_OPTIONS_STRINGS_H")
     (root / "include/text_options_strings.h.in").write_text(strings)
     # The disc stage: Castle Grounds' area 2 (stage_disc.inc.c, stage_disc_geo.inc.c), through a pipe by where Mario
     # starts outside the castle. The pipe is warp node 0x32 there; it comes out of the stage's own pipe, node 0x0A,
@@ -782,7 +806,7 @@ Gfx *geo_offset_klepto_held_object(""")
     (root / "src/pc/stage_mosaic.inc.h").write_text(stage_gen.mosaic_c())
     for name in ("stage_disc.inc.c", "stage_disc_geo.inc.c"):
         shutil.copy2(HERE / name, root / grounds / "areas/2" / name)
-    for name in ("unity_bridge.h", "unity_bridge.c", "unity_mr.c", "unity_room.inc.h", "unity_hands.inc.h", "unity_room_objects.inc.h", "unity_spawn.inc.h", "unity_chest.inc.h", "unity_marios.inc.h", "unity_stage.inc.h", "unity_character.inc.h", "unity_options.h", "unity_options.inc.h"):
+    for name in ("unity_bridge.h", "unity_bridge.c", "unity_mr.c", "unity_room.inc.h", "unity_hands.inc.h", "unity_room_objects.inc.h", "unity_spawn.inc.h", "unity_chest.inc.h", "unity_marios.inc.h", "unity_stage.inc.h", "unity_character.inc.h", "unity_scenery.inc.h", "unity_options.h", "unity_options.inc.h"):
         shutil.copy2(HERE / name, root / "src/pc" / name)
     (root / "baserom.us.z64").write_bytes(rom)
     # Sequence zero is authored as data-only assembly upstream. Read its exact

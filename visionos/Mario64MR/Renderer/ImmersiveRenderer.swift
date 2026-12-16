@@ -143,7 +143,7 @@ final class ImmersiveRenderer: @unchecked Sendable {
         self.flat = flat
         let stencil = layer.configuration.drawableRenderContextStencilFormat
         surroundings = stencil == .invalid ? nil
-            : Surroundings(device: device, library: game.library, colorFormat: target.colorFormat,
+            : Surroundings(device: device, library: game.library, frames: frames, colorFormat: target.colorFormat,
                            depthFormat: target.depthFormat, stencilFormat: stencil)
         self.layer = layer
         self.game = game
@@ -946,7 +946,9 @@ final class ImmersiveRenderer: @unchecked Sendable {
 
     /// The surroundings behind what the eyes' passes drew, the drawable's last pass (Surroundings)
     private func encodeSurroundings(_ drawable: LayerRenderer.Drawable, commands: MTLCommandBuffer, head: simd_float4x4) {
-        surroundings?.encode(drawable, layer: layer, commands: commands, head: head, immersion: link.current.immersion)
+        let now = link.current
+        surroundings?.encode(drawable, layer: layer, commands: commands, head: head, immersion: now.immersion,
+                             scenery: now.scenery)
     }
 
     private func makeEncoder(_ commands: MTLCommandBuffer, drawable: LayerRenderer.Drawable, slot: Int,
@@ -1233,6 +1235,8 @@ final class RoomLink: @unchecked Sendable {
         var frameRate: Double = 0
         /// The Digital Crown's immersion (0 to 1): how much of your room the surroundings take
         var immersion: Float = 0
+        /// The surroundings' course, as the game last drew it (Scenery)
+        var scenery: Scenery?
     }
     private let state = OSAllocatedUnfairLock(initialState: State())
     /// Called (on the room's thread) when the room closes

@@ -498,9 +498,11 @@ fragment float4 title_fragment(TitleVaryings in [[stage_in]], constant TitleDraw
 }
 
 // ---------------------------------------------------------------- The surroundings (Surroundings.swift)
-// Both eyes in one pass (vertex amplification: the view mappings put each into its slice and viewport), behind what's
-// drawn, only where the Digital Crown's immersion mask is (the stencil)
+// A course of the game's all round you (unity_scenery.inc.h), drawn as the game's own draws are, into a picture of its
+// own: both eyes in one pass (vertex amplification: the view mappings put each into its slice and viewport). Then laid
+// behind what the eyes' passes drew, only where the Digital Crown's immersion mask is (the stencil).
 
+// The stand-in, until the game has drawn a course: a ground and a sky
 struct SurroundingsEyes {
     float4x4 viewProjection[2];
     float4x4 roomFromScene;
@@ -527,4 +529,88 @@ vertex SurroundingsVaryings surroundings_vertex(uint vid [[vertex_id]], ushort e
 
 fragment float4 surroundings_fragment(SurroundingsVaryings in [[stage_in]]) {
     return float4(in.color, 1);  // (linear, as the layer's sRGB colour wants it; opaque)
+}
+
+
+struct SceneryEyes {
+    float4x4 viewProjection[2];
+};
+
+struct SceneryVaryings {
+    float4 position [[position]];
+    float2 uv;
+    float4 fog;
+    float4 input1, input2, input3, input4;
+    uint slice [[render_target_array_index]];
+    uint viewport [[viewport_array_index]];
+};
+
+// The course's draws (RoomDraw.kind.x 0) and its sky's (1, far beyond everything), from the game's clip space
+vertex SceneryVaryings game_vertex_scenery(uint vid [[vertex_id]], ushort eye [[amplification_id]],
+                                           const device float *floats [[buffer(0)]],
+                                           constant RoomDraw &draw [[buffer(1)]],
+                                           constant SceneryEyes &eyes [[buffer(2)]]) {
+    float4 clip;
+    Varyings v = readVertex(vid, floats, clip);
+    float4 room = draw.roomFromClip * clip;
+    room /= room.w;
+    SceneryVaryings out;
+    out.position = eyes.viewProjection[eye] * float4(room.xyz, 1);
+    if (draw.kind.x == 1) out.position.z = out.position.w * 1e-6;  // (as the game's sky in the room: not the clear's 0)
+    out.uv = v.uv;
+    out.fog = 0;  // (the course is seen from wherever you are, not the game camera its fog was made for)
+    out.input1 = v.input1; out.input2 = v.input2; out.input3 = v.input3; out.input4 = v.input4;
+    out.slice = 0;     // (the view mappings' offsets give each eye its own)
+    out.viewport = 0;
+    return out;
+}
+
+fragment float4 game_fragment_scenery(SceneryVaryings in [[stage_in]],
+                                      texture2d<float> texture0 [[texture(0)]], texture2d<float> texture1 [[texture(1)]],
+                                      sampler sampler0 [[sampler(0)]], sampler sampler1 [[sampler(1)]],
+                                      constant uint &frame [[buffer(0)]]) {
+    Varyings v;
+    v.position = in.position;
+    v.uv = in.uv;
+    v.fog = in.fog;
+    v.input1 = in.input1; v.input2 = in.input2; v.input3 = in.input3; v.input4 = in.input4;
+    v.room = 0;
+    float4 color = shade(v, texture0, texture1, sampler0, sampler1, frame);
+    float3 c = saturate(color.rgb);
+    float3 linear = select(pow((c + 0.055) / 1.055, 2.4), c / 12.92, c <= 0.04045);
+    return opaque ? float4(linear, 1) : float4(linear, color.a);  // (as the layer's: linear, blended over)
+}
+
+// Laid behind: a triangle over each eye's whole view, its picture's pixel for each of the drawable's (the same size,
+// drawn with the same rasterization rate map)
+struct SceneryLaid {
+    float4 position [[position]];
+    uint slice [[render_target_array_index]];
+    uint viewport [[viewport_array_index]];
+    uint eye [[flat]];
+};
+
+vertex SceneryLaid scenery_laid_vertex(uint vid [[vertex_id]], ushort eye [[amplification_id]]) {
+    SceneryLaid out;
+    float2 p = float2((vid << 1) & 2, vid & 2);
+    out.position = float4(p * 2 - 1, 0, 1);
+    out.slice = 0;
+    out.viewport = 0;
+    out.eye = eye;
+    return out;
+}
+
+// Its colour, behind what's there (the pipeline's blending: what's drawn covers it by its alpha)
+fragment float4 scenery_laid_fragment(SceneryLaid in [[stage_in]], texture2d_array<float> color [[texture(0)]],
+                                      constant uint *slices [[buffer(0)]]) {
+    return color.read(uint2(in.position.xy), slices[in.eye]);
+}
+
+// Its depth, where nothing nearer is (the compositor takes what's left at 0 as empty)
+struct SceneryDepth { float depth [[depth(any)]]; };
+fragment SceneryDepth scenery_depth_fragment(SceneryLaid in [[stage_in]], depth2d_array<float> depth [[texture(0)]],
+                                             constant uint *slices [[buffer(0)]]) {
+    float d = depth.read(uint2(in.position.xy), slices[in.eye]);
+    if (d <= 0) discard_fragment();
+    return { d };
 }

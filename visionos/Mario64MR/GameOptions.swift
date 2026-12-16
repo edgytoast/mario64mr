@@ -12,6 +12,7 @@ import Foundation
 /// - Room: the room's surfaces as the game has them (what Mario stands on and bumps into out in it) drawn over it,
 ///   see-through: floors green, walls orange, ceilings red;
 /// - Start in: the room opens on the window, or on a diorama (on the table in front of you, or the floor);
+/// - Surroundings: the course the Digital Crown turns your room into (Surroundings);
 /// - the refresh rate and sharpening are the headset's own (the menu leaves them out on Vision Pro);
 /// - the volumes and the HUD the game applies itself.
 /// The game thread owns them (`sync`, each tick); the room's renderer reads `Graphics` from RoomLink.
@@ -26,6 +27,7 @@ final class GameOptions {
         case character   // Character: who Mario's played as (0 Mario; unity_character.inc.h's, in its order)
         case dioramaWalls  // Diorama walls: cut away (1) or shown (0), the game's own
         case startDiorama  // Start in: the window (0) or a diorama (1)
+        case surroundings  // Surroundings: the course the Digital Crown turns your room into (unity_scenery.inc.h's)
     }
 
     /// What the room's renderer applies
@@ -39,6 +41,7 @@ final class GameOptions {
         var roomMesh = false          // Room: hidden (0), or shown (1)
         var forgetRoom: UInt32 = 0    // Forget the room: pressed when it changes
         var startDiorama = false      // Start in: the window (0), or a diorama (1)
+        var surroundings: Int32 = 0   // Surroundings: which course (sm64unity_scenery_name)
 
         init() {}
         init(_ o: [UInt32]) {
@@ -52,9 +55,13 @@ final class GameOptions {
             if o.count > Index.roomMesh.rawValue { roomMesh = o[Index.roomMesh.rawValue] != 0 }
             if o.count > Index.forgetRoom.rawValue { forgetRoom = o[Index.forgetRoom.rawValue] }
             if o.count > Index.startDiorama.rawValue { startDiorama = o[Index.startDiorama.rawValue] != 0 }
+            if o.count > Index.surroundings.rawValue { surroundings = Int32(o[Index.surroundings.rawValue]) }
             #if DEBUG
             if CommandLine.arguments.contains("-roommesh") { roomMesh = true }  // (to see it without the menu)
             if CommandLine.arguments.contains("-startdiorama") { startDiorama = true }
+            // (-surroundings <n>: that course, without the menu)
+            if let i = CommandLine.arguments.firstIndex(of: "-surroundings"), i + 1 < CommandLine.arguments.count,
+               let n = Int32(CommandLine.arguments[i + 1]) { surroundings = n }
             #endif
         }
     }

@@ -12,6 +12,7 @@
 		0E1E0BE81B551B9D3EE2199C /* Goddard.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = BF89F80560168B2528B592A0 /* Goddard.xcframework */; };
 		1356D20DF1DE42B3C4F1F12C /* Gloves.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8BBF6B2C6F0F9C0FA8A30EB /* Gloves.swift */; };
 		17D6A77C0756DAB97C8D31D2 /* Hands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65BC27FCF1DA01E632D00DD8 /* Hands.swift */; };
+		248BCB9989ED36A52FBC71D5 /* Scenery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3377CB6C883228E0347AFFAE /* Scenery.swift */; };
 		255784D2C1188D2EC24CD51F /* ZipArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A20CEB478FFE6DAFEB0B3C8 /* ZipArchive.swift */; };
 		298FA2EF6B354440718A3722 /* AVFAudio.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3726FFC0B162C03EAA65575F /* AVFAudio.framework */; };
 		29C2520D71F9D7F771978A55 /* TexturePacks.swift in Sources */ = {isa = PBXBuildFile; fileRef = F44E64A21D2674F2B26E052E /* TexturePacks.swift */; };
@@ -82,6 +83,7 @@
 		294CA9B017B6EA2F7E38A37C /* GameFrame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameFrame.swift; sourceTree = "<group>"; };
 		2C2672ABE4B89A324A247D8B /* OneEuroFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneEuroFilter.swift; sourceTree = "<group>"; };
 		2FCD3075E68D6C4E2FE208A9 /* ARKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ARKit.framework; path = System/Library/Frameworks/ARKit.framework; sourceTree = SDKROOT; };
+		3377CB6C883228E0347AFFAE /* Scenery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scenery.swift; sourceTree = "<group>"; };
 		3726FFC0B162C03EAA65575F /* AVFAudio.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFAudio.framework; path = System/Library/Frameworks/AVFAudio.framework; sourceTree = SDKROOT; };
 		4206A5BD764056931B326463 /* Cartridge.shell */ = {isa = PBXFileReference; path = Cartridge.shell; sourceTree = "<group>"; };
 		463CC69BAD9D784A8981F455 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -262,6 +264,7 @@
 				FA91C4F5557E9231F3E72B88 /* RoomMesh.swift */,
 				7F7340C8F92D6C1C7DB67773 /* RoomPlacement.swift */,
 				194C5C257E8D09FFA5448CA8 /* RoomProps.swift */,
+				3377CB6C883228E0347AFFAE /* Scenery.swift */,
 				2370E3C04F5093E48D107AE7 /* Surroundings.swift */,
 				FBEDD99EFDFFEDB7B01AE4F8 /* TreasureChest.swift */,
 			);
@@ -376,6 +379,7 @@
 				831998582ED4B977FC13FE36 /* RoomMesh.swift in Sources */,
 				E7D6770BB438D204A732EEAF /* RoomPlacement.swift in Sources */,
 				31D7F8F7465595A350AFD00F /* RoomProps.swift in Sources */,
+				248BCB9989ED36A52FBC71D5 /* Scenery.swift in Sources */,
 				A1D5135FB4D76F34960EC809 /* SpatialControllers.swift in Sources */,
 				E01C6CE7F9DFBC014052C179 /* Surroundings.swift in Sources */,
 				29C2520D71F9D7F771978A55 /* TexturePacks.swift in Sources */,

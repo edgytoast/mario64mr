@@ -85,6 +85,7 @@ final class GameHost {
         // The options menu's values, as you left them; the room applies the graphics
         let options = GameOptions()
         var graphics = options.graphics
+        var capturedScenery: Int32?  // (the surroundings' course taken: Scenery)
         self.room.update { [graphics] in $0.graphics = graphics }
         maker.mipmaps = graphics.mipmaps
         publish { [gloves = graphics.gloves] in $0.gloves = gloves }
@@ -299,6 +300,13 @@ final class GameHost {
                 return fail("The game stopped drawing (bridge error \(sm64unity_error()))")
             }
             output.publish(frames, every: period / Double(perTick))
+            // The surroundings' course, once, while the room's open (the next tick draws the game's frame again)
+            if room.on, capturedScenery != graphics.surroundings {
+                capturedScenery = graphics.surroundings
+                if let scenery = Scenery.capture(graphics.surroundings, maker: maker) {
+                    self.room.update { $0.scenery = scenery }
+                }
+            }
             frame += 1
             if frame % 15 == 0 {
                 let (stage, batches, queued) = (Int(sm64unity_stage()), between.draws.count, audio.buffered)

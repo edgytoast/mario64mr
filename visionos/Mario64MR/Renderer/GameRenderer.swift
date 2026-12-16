@@ -11,6 +11,8 @@ final class GameRenderer: NSObject, MTKViewDelegate {
         var colorFormat: MTLPixelFormat
         var depthFormat: MTLPixelFormat
         var room: Bool
+        /// The surroundings' course (Surroundings): both eyes in one pass, this many (vertex amplification); 0 not
+        var amplification = 0
 
         // (the game's colours are written as they are, as on OpenGL)
         static let flat = Target(colorFormat: .bgra8Unorm, depthFormat: .depth32Float, room: false)
@@ -223,6 +225,37 @@ final class GameRenderer: NSObject, MTKViewDelegate {
         }
     }
 
+    /// Each eye's view projection, for the surroundings' course (SceneryEyes in GameShaders.msl)
+    struct SceneryEyes {
+        var viewProjection: (simd_float4x4, simd_float4x4)
+    }
+
+    /// The surroundings' course (a frame of its own, Surroundings): the level's draws from `roomFromWorld` (the
+    /// game's world, units, into the room), the sky's (tagged 7) from `roomFromSky` (round your head), far beyond
+    /// everything; both eyes at once (the target's amplification, set on the encoder)
+    func encodeScenery(_ frame: GameFrame, into encoder: MTLRenderCommandEncoder, eyes: SceneryEyes,
+                       roomFromWorld: simd_float4x4, roomFromSky: simd_float4x4) {
+        guard let vertices = frame.vertices else { return }
+        var number = frame.number
+        var eyes = eyes
+        encoder.setFragmentBytes(&number, length: 4, index: 0)
+        encoder.setVertexBytes(&eyes, length: MemoryLayout<SceneryEyes>.stride, index: 2)
+        encoder.setCullMode(.none)
+        var cache: [SIMD16<Float>: simd_float4x4] = [:]
+        var state = DrawState()
+        for draw in frame.draws {
+            guard prepare(draw, encoder: encoder, state: &state) else { continue }
+            let sky = draw.tag == Scenery.skyTag
+            let key = draw.projectionKey
+            let unprojected = cache[key] ?? draw.projection.inverse
+            cache[key] = unprojected
+            state.setRoom(RoomDraw(roomFromClip: (sky ? roomFromSky : roomFromWorld) * unprojected,
+                                   kind: SIMD4(sky ? 1 : 0, 0, 0, 0)), encoder: encoder)
+            state.setVertices(vertices, from: draw, encoder: encoder)
+            encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: draw.vertexCount)
+        }
+    }
+
     private var roomMeshPipeline: MTLRenderPipelineState? {
         if let pipeline = roomMeshPipelines[sampleCount] { return pipeline }
         let descriptor = MTLRenderPipelineDescriptor()
@@ -370,12 +403,19 @@ final class GameRenderer: NSObject, MTKViewDelegate {
             var depthOnly = depthOnly
             constants.setConstantValue(&depthOnly, type: .bool, index: 2)
             let descriptor = MTLRenderPipelineDescriptor()
+            let scenery = target.amplification > 0
             descriptor.vertexFunction = try library.makeFunction(
-                name: target.room ? "game_vertex_room" : "game_vertex", constantValues: constants)
+                name: scenery ? "game_vertex_scenery" : target.room ? "game_vertex_room" : "game_vertex",
+                constantValues: constants)
             descriptor.fragmentFunction = try library.makeFunction(
-                name: target.room ? "game_fragment_room" : "game_fragment", constantValues: constants)
+                name: scenery ? "game_fragment_scenery" : target.room ? "game_fragment_room" : "game_fragment",
+                constantValues: constants)
             descriptor.depthAttachmentPixelFormat = target.depthFormat
             descriptor.rasterSampleCount = sampleCount
+            if scenery {
+                descriptor.inputPrimitiveTopology = .triangle
+                descriptor.maxVertexAmplificationCount = target.amplification
+            }
             let color = descriptor.colorAttachments[0]!
             color.pixelFormat = target.colorFormat
             if depthOnly { color.writeMask = [] }

@@ -299,3 +299,5 @@ EXPORT int sm64unity_error(void) { return bridge_error; }
 /* How many draws the last frame had no room for (none, but for more on screen than MAX_FLOATS or MAX_BATCHES) */
 EXPORT int sm64unity_dropped_draws(void) { return dropped_draws; }
 EXPORT int sm64unity_batch_size(void) { return sizeof(struct UnityBatch); }
+
+#include "unity_scenery.inc.h"  /* (the surroundings: a course captured as a frame of its own) */

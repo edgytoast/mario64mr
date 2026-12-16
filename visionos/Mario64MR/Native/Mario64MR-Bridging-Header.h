@@ -94,6 +94,13 @@ unsigned int *sm64unity_options(void);
 int sm64unity_option_count(void);
 int sm64unity_menu(void);  // (a menu or dialog up: the pause menu, options, words)
 int sm64unity_area(void);  // (the level and area drawn: level * 16 + area)
+// (unity_scenery.inc.h: the surroundings. The courses there are, each one's name, where you stand in it (x, y, z game
+// units, yaw degrees); and one drawn as the bridge's frame (sm64unity_batches), for the host to take before the next
+// tick: its sky tagged 7, through no projection, then its level)
+int sm64unity_scenery_count(void);
+const char *sm64unity_scenery_name(int scene);
+int sm64unity_scenery_spot(int scene, float *out);
+int sm64unity_scenery_capture(int scene);
 
 // ---------------------------------------------------------------- Goddard (native/goddard/shim/gd_api.h)
 typedef struct {
