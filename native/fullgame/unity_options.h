@@ -30,7 +30,8 @@ enum UnityOption {
     UNITY_OPT_DIORAMA_WALLS, /* a diorama's walls: 0 all shown, 1 cut away where they face you or hide Mario
                                 (unity_cutaway) */
     UNITY_OPT_START_DIORAMA, /* (Vision Pro) the room opens on: 0 the window, 1 a diorama (on the table in front of you) */
-    UNITY_OPT_SURROUNDINGS,  /* (Vision Pro) the course the Digital Crown turns your room into (unity_scenery.inc.h's) */
+    UNITY_OPT_SURROUNDINGS,  /* (Vision Pro) your room (0), or a course all round you (1 on: unity_scenery.inc.h's) */
+    UNITY_OPT_ROOM_NEARBY,   /* (Vision Pro) the course everywhere (0), or your room kept 2, 4 or 6 m round you (1 to 3) */
     UNITY_OPT_COUNT
 };
 extern unsigned int gUnityOptions[UNITY_OPT_COUNT];

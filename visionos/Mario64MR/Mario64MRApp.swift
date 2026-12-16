@@ -6,18 +6,6 @@ import UniformTypeIdentifiers
 @main
 struct Mario64MRApp: App {
     @State private var game = GameHost()
-    static let roomStyle: any ImmersionStyle = .progressive(0...1, initialAmount: initialImmersion)
-    /// The room opens with your room all there (0); (debug, -immersion <0 to 1>: that much of the surroundings, as
-    /// the simulator has no Digital Crown to turn)
-    private static var initialImmersion: Double {
-        #if DEBUG
-        let arguments = ProcessInfo.processInfo.arguments
-        if let i = arguments.firstIndex(of: "-immersion"), i + 1 < arguments.count, let amount = Double(arguments[i + 1]) {
-            return min(max(amount, 0), 1)
-        }
-        #endif
-        return 0
-    }
 
     var body: some Scene {
         WindowGroup(id: GameWindow.flatWindow) {
@@ -30,14 +18,8 @@ struct Mario64MRApp: App {
             CompositorLayer(configuration: RoomLayerConfiguration()) { layer in
                 ImmersiveRenderer.start(layer, host: game)
             }
-            // (the Digital Crown: how far your room has given way to the surroundings, 0 none, 1 all of it)
-            .onImmersionChange { [room = game.room] _, now in
-                room.update { $0.immersion = Float(now.amount ?? 0) }
-            }
         }
-        // Progressive: the Digital Crown turns your room into the surroundings (Surroundings); all the way back, the
-        // room as it is
-        .immersionStyle(selection: .constant(Self.roomStyle), in: Self.roomStyle)
+        .immersionStyle(selection: .constant(.mixed), in: .mixed)
         // (Hands: with Mario's gloves, what the room draws hides your hands, and the gloves are drawn over them)
         .upperLimbVisibility(game.gloves ? .hidden : .automatic)
     }

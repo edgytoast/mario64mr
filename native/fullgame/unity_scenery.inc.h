@@ -1,5 +1,5 @@
 /* The surroundings (Vision Pro: the host's Surroundings): one of the game's courses, whole and at rest, all round you
- * as the Digital Crown turns your room into it. Included at the end of unity_bridge.c.
+ * in place of your room (Options › Graphics › Surroundings). Included at the end of unity_bridge.c.
  *
  * - A course is its area's own geometry: the display lists its area's geo layout draws, layer by layer (as the master
  *   lists do, geo_process_master_list_sub), with no objects, water or anything else the game makes as it runs.
@@ -52,7 +52,7 @@ extern const Gfx thi_seg7_dl_07005260[], thi_seg7_dl_07006968[], thi_seg7_dl_070
     thi_seg7_dl_070073C0[];
 
 /* (each area's geo.inc.c, in its order; MARIO_POS from each level's script.c). The menu's names for them: patch_sm64ex.py's
- * SCENERIES, in this order */
+ * SCENERIES, after its first (your room), in this order */
 static const struct UnityScenery unity_sceneries[] = {
     { "Castle Grounds", BACKGROUND_OCEAN_SKY, { -1328, 260, 4664 }, 180, {
         { LAYER_OPAQUE, castle_grounds_seg7_dl_07006D70 }, { LAYER_OPAQUE, castle_grounds_seg7_dl_070095F0 },

@@ -34,6 +34,10 @@ MR_STRINGS = """
 #define TEXT_MR_DIORAMA_WALLS _("Diorama walls")
 #define TEXT_MR_START_IN     _("Start in")
 #define TEXT_MR_SURROUNDINGS _("Surroundings")
+#define TEXT_MR_ROOM_NEARBY  _("Room nearby")
+#define TEXT_MR_2M      _("2 m")
+#define TEXT_MR_4M      _("4 m")
+#define TEXT_MR_6M      _("6 m")
 #define TEXT_MR_72HZ    _("72 Hz")
 #define TEXT_MR_80HZ    _("80 Hz")
 #define TEXT_MR_90HZ    _("90 Hz")
@@ -116,8 +120,9 @@ def character_strings():
     return "#define TEXT_MR_CHARACTERS %s\n#define MR_CHARACTER_CHOICES %s\n" % (names, choices)
 
 
-# The Surroundings option's choices: unity_scenery.inc.h's courses, in its order (unity_sceneries)
+# The Surroundings option's choices: your room, then unity_scenery.inc.h's courses, in its order (unity_sceneries)
 SCENERIES = [
+    "Your room",
     "Castle Grounds",
     "Castle Courtyard",
     "Bob-omb Battlefield",
@@ -133,7 +138,8 @@ SCENERIES = [
 
 
 def scenery_strings():
-    """The Surroundings option's choices, for the options menu: their names, and the list of them"""
+    """The Surroundings option's choices, for the options menu: their names, and the list of them (0 your room, then
+    each course: sm64unity_scenery_capture's number one less)"""
     names = ", ".join('{ _("%s") }' % name for name in SCENERIES)
     choices = ", ".join("mrSceneryStr[%d]" % i for i in range(len(SCENERIES)))
     return "#define TEXT_MR_SCENERIES %s\n#define MR_SCENERY_CHOICES %s\n" % (names, choices)

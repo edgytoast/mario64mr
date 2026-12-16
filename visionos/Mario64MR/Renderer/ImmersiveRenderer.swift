@@ -22,16 +22,7 @@ struct RoomLayerConfiguration: CompositorLayerConfiguration {
         let foveation = capabilities.supportsFoveation && GameOptions.savedGraphics.foveation
         configuration.isFoveationEnabled = foveation
         let layouts = capabilities.supportedLayouts(options: foveation ? [.foveationEnabled] : [])
-        // Layered: the eyes slices of one texture, which the surroundings' pass needs (the system's render context,
-        // for the Digital Crown's immersion, takes no other); each eye is still drawn in a pass of its own
-        configuration.layout = layouts.contains(.layered) ? .layered : .dedicated
-        let stencils = capabilities.drawableRenderContextSupportedStencilFormats
-        if configuration.layout == .layered, let stencil = stencils.first(where: { $0 == .stencil8 }) ?? stencils.first {
-            configuration.drawableRenderContextStencilFormat = stencil
-            configuration.drawableRenderContextRasterSampleCount = 1
-            // (a depth and stencil format, as the simulator has: the drawable's depth carries the stencil too)
-            if stencil == .depth32Float_stencil8 { configuration.depthFormat = stencil }
-        }
+        configuration.layout = layouts.contains(.dedicated) ? .dedicated : .layered
         // (the simulator has none: its default isn't a number, and a max aborts the layer)
         let quality = capabilities.defaultRenderQuality.rawValue
         let supported = quality.isFinite && quality > 0 && quality <= 1
@@ -66,7 +57,7 @@ final class ImmersiveRenderer: @unchecked Sendable {
     private let planeFinder = PlaneFinder()
     private let roomStore = RoomStore()
     private let props: RoomProps
-    /// What your room gives way to as you turn the Digital Crown (nil: the layer has no render context for it)
+    /// What your room gives way to (Options › Graphics › Surroundings)
     private let surroundings: Surroundings?
     /// The game's flat picture of its level, each frame, for what it has between its camera and the window (painted
     /// on the glass: RoomProps.encodeWindowPicture)
@@ -141,10 +132,8 @@ final class ImmersiveRenderer: @unchecked Sendable {
                                     depthFormat: target.depthFormat) else { return nil }
         self.props = props
         self.flat = flat
-        let stencil = layer.configuration.drawableRenderContextStencilFormat
-        surroundings = stencil == .invalid ? nil
-            : Surroundings(device: device, library: game.library, frames: frames, colorFormat: target.colorFormat,
-                           depthFormat: target.depthFormat, stencilFormat: stencil)
+        surroundings = Surroundings(device: device, library: game.library, frames: frames,
+                                    colorFormat: target.colorFormat, depthFormat: target.depthFormat)
         self.layer = layer
         self.game = game
         self.frames = frames
@@ -944,11 +933,12 @@ final class ImmersiveRenderer: @unchecked Sendable {
 
     private var device: MTLDevice { game.device }
 
-    /// The surroundings behind what the eyes' passes drew, the drawable's last pass (Surroundings)
+    /// The surroundings behind what the eyes' passes drew, when they're on (Surroundings)
     private func encodeSurroundings(_ drawable: LayerRenderer.Drawable, commands: MTLCommandBuffer, head: simd_float4x4) {
         let now = link.current
-        surroundings?.encode(drawable, layer: layer, commands: commands, head: head, immersion: now.immersion,
-                             scenery: now.scenery)
+        guard let wanted = now.graphics.scenery, let scenery = now.scenery, scenery.index == wanted else { return }
+        surroundings?.encode(drawable, layer: layer, commands: commands, head: head, scenery: scenery,
+                             begins: now.graphics.sceneryBegins)
     }
 
     private func makeEncoder(_ commands: MTLCommandBuffer, drawable: LayerRenderer.Drawable, slot: Int,
@@ -1233,8 +1223,6 @@ final class RoomLink: @unchecked Sendable {
         /// The headset's frames a second (90, 100 or 120), for the game to draw as many (GameHost.framesPerTick);
         /// 0 until it's known
         var frameRate: Double = 0
-        /// The Digital Crown's immersion (0 to 1): how much of your room the surroundings take
-        var immersion: Float = 0
         /// The surroundings' course, as the game last drew it (Scenery)
         var scenery: Scenery?
     }

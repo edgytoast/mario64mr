@@ -300,10 +300,10 @@ final class GameHost {
                 return fail("The game stopped drawing (bridge error \(sm64unity_error()))")
             }
             output.publish(frames, every: period / Double(perTick))
-            // The surroundings' course, once, while the room's open (the next tick draws the game's frame again)
-            if room.on, capturedScenery != graphics.surroundings {
-                capturedScenery = graphics.surroundings
-                if let scenery = Scenery.capture(graphics.surroundings, maker: maker) {
+            // The surroundings' course, once it's chosen, while the room's open (the next tick draws the game's frame again)
+            if room.on, let wanted = graphics.scenery, capturedScenery != wanted {
+                capturedScenery = wanted
+                if let scenery = Scenery.capture(wanted, maker: maker) {
                     self.room.update { $0.scenery = scenery }
                 }
             }
