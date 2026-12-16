@@ -68,3 +68,21 @@ targets:
         TARGETED_DEVICE_FAMILY: "7"
         GENERATE_INFOPLIST_FILE: false
         "EXCLUDED_ARCHS[sdk=xrsimulator*]": x86_64  # (the libraries are built for Apple silicon only)
+# The scheme, generated here too (xcodegen, as install_mario64mr.py --visionos runs it, keeps only what this file
+# names): Run in Debug without the debugger, Profile and Archive in Release
+schemes:
+  Mario64MR:
+    build:
+      targets:
+        Mario64MR: all
+    run:
+      config: Debug
+      debugEnabled: false
+    test:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

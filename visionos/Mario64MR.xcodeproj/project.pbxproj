@@ -12,7 +12,6 @@
 		0E1E0BE81B551B9D3EE2199C /* Goddard.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = BF89F80560168B2528B592A0 /* Goddard.xcframework */; };
 		1356D20DF1DE42B3C4F1F12C /* Gloves.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8BBF6B2C6F0F9C0FA8A30EB /* Gloves.swift */; };
 		17D6A77C0756DAB97C8D31D2 /* Hands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65BC27FCF1DA01E632D00DD8 /* Hands.swift */; };
-		E1F0A11CE0E2F11E0A3D5C01 /* OneEuroFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1F0A11CE0E2F11E0A3D5C02 /* OneEuroFilter.swift */; };
 		255784D2C1188D2EC24CD51F /* ZipArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A20CEB478FFE6DAFEB0B3C8 /* ZipArchive.swift */; };
 		298FA2EF6B354440718A3722 /* AVFAudio.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3726FFC0B162C03EAA65575F /* AVFAudio.framework */; };
 		29C2520D71F9D7F771978A55 /* TexturePacks.swift in Sources */ = {isa = PBXBuildFile; fileRef = F44E64A21D2674F2B26E052E /* TexturePacks.swift */; };
@@ -23,7 +22,6 @@
 		42AE68490F935D0275857A81 /* Diorama.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A92C8EA421D615DA6690C3 /* Diorama.swift */; };
 		43E1013DAAA260DEE0D418C6 /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9DD4CFD5E67B1A2DED671C72 /* MetalKit.framework */; };
 		49758A8AF61B65E3303DC9BA /* AudioOutput.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68CB7AAC7557608A6803DF2B /* AudioOutput.swift */; };
-		C4A12B7E9D3F5E6A1B2C3D01 /* CharacterButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4A12B7E9D3F5E6A1B2C3D02 /* CharacterButton.swift */; };
 		552073DBB32DEC6105D49E01 /* TreasureChest.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBEDD99EFDFFEDB7B01AE4F8 /* TreasureChest.swift */; };
 		5624D0B90790FD7FD31EDD56 /* SM64Game.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = BE83807C8E67A0F0C77270C6 /* SM64Game.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		5BDC3704A5F3BCDC09B0CFFB /* RightGlove.glove in Resources */ = {isa = PBXBuildFile; fileRef = 6357D74BBDD470B8AC820B4F /* RightGlove.glove */; };
@@ -33,10 +31,12 @@
 		79331AF98563ECF54740686D /* Gloves-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = F05F441D6FAAA0333F6A9F12 /* Gloves-LICENSE.txt */; };
 		7F41B5B7BE6DBCD6350DE9B2 /* SM64Game.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = BE83807C8E67A0F0C77270C6 /* SM64Game.xcframework */; };
 		7FE158CC201E4051FE234B60 /* GameController.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7D08E37159B83E89B4908AFA /* GameController.framework */; };
+		8275B7F90C85A6013E3F5313 /* CharacterButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = B93DDA19B6F4E338E7010F6B /* CharacterButton.swift */; };
 		831998582ED4B977FC13FE36 /* RoomMesh.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA91C4F5557E9231F3E72B88 /* RoomMesh.swift */; };
 		882431449D7AE670809B380F /* Goddard.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = BF89F80560168B2528B592A0 /* Goddard.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		88811CBC6F281484A61720C5 /* GameShaders.msl in Resources */ = {isa = PBXBuildFile; fileRef = 7ACFB0947ABEBB5BE4664230 /* GameShaders.msl */; };
 		915EB30BAF8D3C4D2C48F7C8 /* CartridgeShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03845E2A2D200D525313FA56 /* CartridgeShell.swift */; };
+		9623249655C85BEBC7292D5C /* OneEuroFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C2672ABE4B89A324A247D8B /* OneEuroFilter.swift */; };
 		9890E8B55659CD47F8B94841 /* MarioCarrier.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADA9A7BA4F339B75DE635C04 /* MarioCarrier.swift */; };
 		9E4A2B12AC8D5B6F8B735FB7 /* LibSM64.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 4F445DB5C6F9AD8667114E35 /* LibSM64.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		9EF802231B650D7D91AC5154 /* Data in Resources */ = {isa = PBXBuildFile; fileRef = 943F5996D2653E5553963EF2 /* Data */; };
@@ -78,31 +78,32 @@
 		194C5C257E8D09FFA5448CA8 /* RoomProps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomProps.swift; sourceTree = "<group>"; };
 		1A20CEB478FFE6DAFEB0B3C8 /* ZipArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZipArchive.swift; sourceTree = "<group>"; };
 		294CA9B017B6EA2F7E38A37C /* GameFrame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameFrame.swift; sourceTree = "<group>"; };
+		2C2672ABE4B89A324A247D8B /* OneEuroFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneEuroFilter.swift; sourceTree = "<group>"; };
 		2FCD3075E68D6C4E2FE208A9 /* ARKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ARKit.framework; path = System/Library/Frameworks/ARKit.framework; sourceTree = SDKROOT; };
 		3726FFC0B162C03EAA65575F /* AVFAudio.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFAudio.framework; path = System/Library/Frameworks/AVFAudio.framework; sourceTree = SDKROOT; };
-		4206A5BD764056931B326463 /* Cartridge.shell */ = {isa = PBXFileReference; lastKnownFileType = file; path = Cartridge.shell; sourceTree = "<group>"; };
+		4206A5BD764056931B326463 /* Cartridge.shell */ = {isa = PBXFileReference; path = Cartridge.shell; sourceTree = "<group>"; };
 		463CC69BAD9D784A8981F455 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		4CC3BA56A75143E46A326E16 /* Mario64MR.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Mario64MR.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4CC3BA56A75143E46A326E16 /* Mario64MR.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Mario64MR.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4F445DB5C6F9AD8667114E35 /* LibSM64.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = LibSM64.xcframework; path = Build/Frameworks/LibSM64.xcframework; sourceTree = "<group>"; };
 		5F43AEDE2DB291E5E35525CD /* GameRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameRenderer.swift; sourceTree = "<group>"; };
-		6357D74BBDD470B8AC820B4F /* RightGlove.glove */ = {isa = PBXFileReference; lastKnownFileType = file; path = RightGlove.glove; sourceTree = "<group>"; };
+		6357D74BBDD470B8AC820B4F /* RightGlove.glove */ = {isa = PBXFileReference; path = RightGlove.glove; sourceTree = "<group>"; };
 		65BC27FCF1DA01E632D00DD8 /* Hands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hands.swift; sourceTree = "<group>"; };
-		E1F0A11CE0E2F11E0A3D5C02 /* OneEuroFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneEuroFilter.swift; sourceTree = "<group>"; };
 		68CB7AAC7557608A6803DF2B /* AudioOutput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioOutput.swift; sourceTree = "<group>"; };
 		6DE37540EB0552146DC22291 /* GameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameView.swift; sourceTree = "<group>"; };
 		7676E3B3887EFCF59AB82C3A /* Cartridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Cartridge.swift; sourceTree = "<group>"; };
-		7ACFB0947ABEBB5BE4664230 /* GameShaders.msl */ = {isa = PBXFileReference; lastKnownFileType = text; path = GameShaders.msl; sourceTree = "<group>"; };
+		7ACFB0947ABEBB5BE4664230 /* GameShaders.msl */ = {isa = PBXFileReference; path = GameShaders.msl; sourceTree = "<group>"; };
 		7D08E37159B83E89B4908AFA /* GameController.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = GameController.framework; path = System/Library/Frameworks/GameController.framework; sourceTree = SDKROOT; };
 		7F7340C8F92D6C1C7DB67773 /* RoomPlacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomPlacement.swift; sourceTree = "<group>"; };
 		943F5996D2653E5553963EF2 /* Data */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Data; path = Build/Data; sourceTree = SOURCE_ROOT; };
 		9804ACE3F4CB94673186F407 /* GameHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameHost.swift; sourceTree = "<group>"; };
 		9DD4CFD5E67B1A2DED671C72 /* MetalKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MetalKit.framework; path = System/Library/Frameworks/MetalKit.framework; sourceTree = SDKROOT; };
 		A4A92C8EA421D615DA6690C3 /* Diorama.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Diorama.swift; sourceTree = "<group>"; };
-		A76871938AE82D16D39FCE3E /* LeftGlove.glove */ = {isa = PBXFileReference; lastKnownFileType = file; path = LeftGlove.glove; sourceTree = "<group>"; };
+		A76871938AE82D16D39FCE3E /* LeftGlove.glove */ = {isa = PBXFileReference; path = LeftGlove.glove; sourceTree = "<group>"; };
 		A7B25744D9B286AEA53F19E0 /* SpatialControllers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpatialControllers.swift; sourceTree = "<group>"; };
 		ADA9A7BA4F339B75DE635C04 /* MarioCarrier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarioCarrier.swift; sourceTree = "<group>"; };
 		AED565824E6717B29E252745 /* TitleScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TitleScreen.swift; sourceTree = "<group>"; };
 		B76ACB4BACE212A1D0E7938D /* Mario64MRApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mario64MRApp.swift; sourceTree = "<group>"; };
+		B93DDA19B6F4E338E7010F6B /* CharacterButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterButton.swift; sourceTree = "<group>"; };
 		BE83807C8E67A0F0C77270C6 /* SM64Game.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = SM64Game.xcframework; path = Build/Frameworks/SM64Game.xcframework; sourceTree = "<group>"; };
 		BF89F80560168B2528B592A0 /* Goddard.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = Goddard.xcframework; path = Build/Frameworks/Goddard.xcframework; sourceTree = "<group>"; };
 		C17BF3C984C3F4C5803FE34B /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
@@ -116,9 +117,8 @@
 		F8BBF6B2C6F0F9C0FA8A30EB /* Gloves.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Gloves.swift; sourceTree = "<group>"; };
 		FA91C4F5557E9231F3E72B88 /* RoomMesh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomMesh.swift; sourceTree = "<group>"; };
 		FB1BEFCF61DEC99C3DA05E63 /* Mario64MR-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Mario64MR-Bridging-Header.h"; sourceTree = "<group>"; };
-		C4A12B7E9D3F5E6A1B2C3D02 /* CharacterButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterButton.swift; sourceTree = "<group>"; };
 		FBEDD99EFDFFEDB7B01AE4F8 /* TreasureChest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TreasureChest.swift; sourceTree = "<group>"; };
-		"TEMP_C57DC855-4C98-455B-AA23-7B31F8849D34" /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		"TEMP_7E0AF881-15C0-4EB6-B01E-063087C58D81" /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -174,7 +174,6 @@
 				9386AD67911FBFE6BE80C648 /* Mario64MR */,
 				1D77E2B7C008BC6803418B18 /* Frameworks */,
 				92AC85A612729031C33421D5 /* Products */,
-				EBF8D33930AFEF4300CE56B9 /* Recovered References */,
 			);
 			sourceTree = "<group>";
 		};
@@ -247,6 +246,7 @@
 			children = (
 				7676E3B3887EFCF59AB82C3A /* Cartridge.swift */,
 				03845E2A2D200D525313FA56 /* CartridgeShell.swift */,
+				B93DDA19B6F4E338E7010F6B /* CharacterButton.swift */,
 				A4A92C8EA421D615DA6690C3 /* Diorama.swift */,
 				294CA9B017B6EA2F7E38A37C /* GameFrame.swift */,
 				5F43AEDE2DB291E5E35525CD /* GameRenderer.swift */,
@@ -256,22 +256,21 @@
 				65BC27FCF1DA01E632D00DD8 /* Hands.swift */,
 				E201BEFE8AF929559A79171F /* ImmersiveRenderer.swift */,
 				0F8B54569315CFE758B6DC9B /* Mario128Stage.swift */,
-				E1F0A11CE0E2F11E0A3D5C02 /* OneEuroFilter.swift */,
+				2C2672ABE4B89A324A247D8B /* OneEuroFilter.swift */,
 				FA91C4F5557E9231F3E72B88 /* RoomMesh.swift */,
 				7F7340C8F92D6C1C7DB67773 /* RoomPlacement.swift */,
 				194C5C257E8D09FFA5448CA8 /* RoomProps.swift */,
-				C4A12B7E9D3F5E6A1B2C3D02 /* CharacterButton.swift */,
 				FBEDD99EFDFFEDB7B01AE4F8 /* TreasureChest.swift */,
 			);
 			path = Renderer;
 			sourceTree = "<group>";
 		};
-		EBF8D33930AFEF4300CE56B9 /* Recovered References */ = {
+		"TEMP_FA7630D6-ABBD-4092-9655-E9BF0A9AB097" /* visionos */ = {
 			isa = PBXGroup;
 			children = (
-				"TEMP_C57DC855-4C98-455B-AA23-7B31F8849D34" /* Signing.xcconfig */,
+				"TEMP_7E0AF881-15C0-4EB6-B01E-063087C58D81" /* Signing.xcconfig */,
 			);
-			name = "Recovered References";
+			path = visionos;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -355,6 +354,7 @@
 				49758A8AF61B65E3303DC9BA /* AudioOutput.swift in Sources */,
 				EF26E1B89871844570516234 /* Cartridge.swift in Sources */,
 				915EB30BAF8D3C4D2C48F7C8 /* CartridgeShell.swift in Sources */,
+				8275B7F90C85A6013E3F5313 /* CharacterButton.swift in Sources */,
 				42AE68490F935D0275857A81 /* Diorama.swift in Sources */,
 				6319E7FE739C371509FD2B5F /* GameFrame.swift in Sources */,
 				786CA4ED2C07B599D71568B4 /* GameHost.swift in Sources */,
@@ -368,15 +368,14 @@
 				0E063FA61B707636F309D28D /* Mario128Stage.swift in Sources */,
 				B6D61905B2673091F5C50683 /* Mario64MRApp.swift in Sources */,
 				9890E8B55659CD47F8B94841 /* MarioCarrier.swift in Sources */,
-				E1F0A11CE0E2F11E0A3D5C01 /* OneEuroFilter.swift in Sources */,
 				404DF67DE2B85CEAF1B7D879 /* N64Texture.swift in Sources */,
+				9623249655C85BEBC7292D5C /* OneEuroFilter.swift in Sources */,
 				831998582ED4B977FC13FE36 /* RoomMesh.swift in Sources */,
 				E7D6770BB438D204A732EEAF /* RoomPlacement.swift in Sources */,
 				31D7F8F7465595A350AFD00F /* RoomProps.swift in Sources */,
 				A1D5135FB4D76F34960EC809 /* SpatialControllers.swift in Sources */,
 				29C2520D71F9D7F771978A55 /* TexturePacks.swift in Sources */,
 				F11133D0BB78769A0F93253D /* TitleScreen.swift in Sources */,
-				C4A12B7E9D3F5E6A1B2C3D01 /* CharacterButton.swift in Sources */,
 				552073DBB32DEC6105D49E01 /* TreasureChest.swift in Sources */,
 				255784D2C1188D2EC24CD51F /* ZipArchive.swift in Sources */,
 			);
@@ -435,7 +434,7 @@
 		};
 		6B6E954D46A5765CD201A233 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_C57DC855-4C98-455B-AA23-7B31F8849D34" /* Signing.xcconfig */;
+			baseConfigurationReference = "TEMP_7E0AF881-15C0-4EB6-B01E-063087C58D81" /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -494,7 +493,7 @@
 		};
 		D7D7EEBEE6D2867210D52EDC /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_C57DC855-4C98-455B-AA23-7B31F8849D34" /* Signing.xcconfig */;
+			baseConfigurationReference = "TEMP_7E0AF881-15C0-4EB6-B01E-063087C58D81" /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
