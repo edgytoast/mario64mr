@@ -508,7 +508,9 @@ enum { STAGE_FLAT, STAGE_HILL, STAGE_VALLEY, STAGE_DUNES, STAGE_PASS, STAGE_SHAP
 static const u8 stage_disc_texture[] = "levels/castle_grounds/stage_disc.rgba32";
 static const u8 stage_pizza_texture[] = "levels/castle_grounds/stage_pizza.rgba32";
 #define STAGE_DISC_TEXELS 64
-static const u8 stage_disc_wall[2][3] = { { 0x9C, 0x7A, 0x52 }, { 0xB8, 0x74, 0x34 } }; /* (its rim's: disc, pizza) */
+/* Its rim (the wall round its edge) the colour of the picture's corner, outside the disc (its top-left texel's
+ * middle): your picture's border carries on down its side; its bottom edge a shade darker */
+#define STAGE_DISC_WALL_TC 16 /* (half a texel, as texture coordinates count: 32 a texel) */
 
 static struct {
     int ready;
@@ -617,7 +619,6 @@ static void stage_disc_rebuild(void) {
         for (int j = 0; j < 3; j++) for (int i = 0; i < 3; i++) normal[k[j]][i] += s * c[i];
     }
     const float light[3] = { -0.33f, 0.80f, 0.50f }; /* (about unit) */
-    const u8 *wall = stage_disc_wall[stage_disc.picture];
     for (int t = 0; t < STAGE_DISC_TRIS; t++)
         for (int j = 0; j < 3; j++) {
             int p = stage_disc_tri[t][j];
@@ -625,21 +626,21 @@ static void stage_disc_rebuild(void) {
             float x = stage_disc_xz[p][0], z = stage_disc_xz[p][1];
             v->ob[0] = (s16) roundf(x); v->ob[1] = (s16) roundf(stage_disc_y(p)); v->ob[2] = (s16) roundf(z);
             v->flag = 0;
-            v->tc[0] = (s16) ((x / STAGE_DISC_RADIUS + 1.f) / 2.f * STAGE_DISC_TEXELS * 32);
-            v->tc[1] = (s16) ((z / STAGE_DISC_RADIUS + 1.f) / 2.f * STAGE_DISC_TEXELS * 32);
+            int top = t < STAGE_DISC_TOP_TRIS;
+            v->tc[0] = top ? (s16) ((x / STAGE_DISC_RADIUS + 1.f) / 2.f * STAGE_DISC_TEXELS * 32) : STAGE_DISC_WALL_TC;
+            v->tc[1] = top ? (s16) ((z / STAGE_DISC_RADIUS + 1.f) / 2.f * STAGE_DISC_TEXELS * 32) : STAGE_DISC_WALL_TC;
             v->cn[3] = 0xFF;
-            if (t < STAGE_DISC_TOP_TRIS) {
+            if (top) {
                 float *n = normal[p], len = sqrtf(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
                 float lit = len > 0.f ? (n[0] * light[0] + n[1] * light[1] + n[2] * light[2]) / len : 1.f;
                 u8 shade = (u8) (255.f * (0.55f + 0.45f * (lit > 0.f ? lit : 0.f)));
                 v->cn[0] = v->cn[1] = v->cn[2] = shade;
             } else {
-                int bottom = p >= STAGE_DISC_POINTS;
-                for (int i = 0; i < 3; i++) v->cn[i] = (u8) (bottom ? wall[i] * 3 / 4 : wall[i]);
+                v->cn[0] = v->cn[1] = v->cn[2] = p >= STAGE_DISC_POINTS ? 0xBF : 0xFF;
             }
         }
 
-    /* Drawn: the top with its picture, shaded; the rim plain */
+    /* Drawn with its picture: the top shaded, the rim its corner's colour */
     Gfx *g = stage_disc_gfx;
     gDPPipeSync(g++);
     gDPSetCombineMode(g++, G_CC_MODULATERGB, G_CC_MODULATERGB);
@@ -648,11 +649,6 @@ static void stage_disc_rebuild(void) {
     gDPLoadTextureBlock(g++, stage_disc.picture ? stage_pizza_texture : stage_disc_texture, G_IM_FMT_RGBA, G_IM_SIZ_32b,
                         STAGE_DISC_TEXELS, STAGE_DISC_TEXELS, 0, G_TX_CLAMP, G_TX_CLAMP, 6, 6, G_TX_NOLOD, G_TX_NOLOD);
     for (int t = 0; t < STAGE_DISC_TRIS; t += STAGE_DISC_BATCH) {
-        if (t == STAGE_DISC_TOP_TRIS) {
-            gSPTexture(g++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_OFF);
-            gDPPipeSync(g++);
-            gDPSetCombineMode(g++, G_CC_SHADE, G_CC_SHADE);
-        }
         int n = STAGE_DISC_TRIS - t < STAGE_DISC_BATCH ? STAGE_DISC_TRIS - t : STAGE_DISC_BATCH;
         gSPVertex(g++, &stage_disc_vtx[3 * t], 3 * n, 0);
         for (int k = 0; k < n; k += 2) {
@@ -661,6 +657,7 @@ static void stage_disc_rebuild(void) {
         }
     }
     gDPPipeSync(g++);
+    gSPTexture(g++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_OFF);
     gSPSetGeometryMode(g++, G_LIGHTING);
     gSPEndDisplayList(g++);
 
