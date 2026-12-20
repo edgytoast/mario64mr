@@ -506,19 +506,29 @@ it's also Options › Game › Character.
 - Fliers (Hoot, Lakitu, Boo) and swimmers (Cheep Cheep, Unagi, Dorrie) aren't here yet: they'll really fly and
   swim, later.
 
+**Surroundings.** Options › Room › Surroundings puts one of the game's courses all round you in place of your room:
+Castle Grounds, Castle Courtyard, Bob-omb Battlefield, Whomp's Fortress, Jolly Roger Bay, Cool, Cool Mountain, Lethal
+Lava Land, Shifting Sand Land, Snowman's Land, Tall, Tall Mountain or Tiny-Huge Island, with their water, lava, sand,
+trees and the pieces each places (the castle's tower, Tall, Tall Mountain's ledges). You stand on the ground where the
+level starts Mario, facing into it, the course's sky all round you; the window, Mario and everything else in the room
+show over it. Options › Room › Room nearby keeps your room around you, 2, 4 or 6 m out, with the course beyond it.
+Choosing Your room (the default) turns it off.
+
 **Options on Vision Pro.** The pause menu's options (above) apply as the headset allows; they're kept between runs.
 
 | Option | On Vision Pro |
 | --- | --- |
-| Resolution | The headset's render quality: 100% is its own, 70% the least it allows, 150% the most |
-| Anti-aliasing | MSAA 2x or 4x in your room |
-| Foveation | On (any level) or off. It changes the next time you open a window into the game |
-| Textures | As on the other headsets: N64, mipmaps, or mipmaps with 2x to 16x anisotropic filtering |
-| Hands | Gloves: Mario's white gloves, following your fingers joint by joint, over your hands wherever the game is (the window, the level, Mario out in your room), your own hands everywhere else. Your own: visionOS draws your hands over everything, as other apps do. Gloves don't show on hands holding Sense controllers |
-| Room | Shown: the room as the game has it, what Mario stands on and bumps into out in it (and on the Mario 128 stage), drawn over it see-through and outlined: floors green, walls orange, ceilings red. For finding the invisible walls a scan left (a curtain, a chair's back, a bit of floor that came out as a slope). Where the scan has a gap in a table or the floor that the headset's plane detection did find (a dark tabletop, a rug in dim light), the plane is laid in, in 5 cm strips, solid for Mario too; and where the scan is lumpy within 2.5 cm of a plane (a rug, a tabletop), it's put flat onto it. What visionOS labels floor, table, seat or bed is smoothed; what it takes for walls is straightened onto the wall's plane (within 3 cm), and where the scan has none of a wall, it's laid in. Hidden by default |
-| Character | Who Mario's played as (Play as anyone, above); also the button past the window's upper right |
-| Start in | Window (default): the app opens on the cartridge, as above. Diorama: it opens on a diorama, its base on the table in front of you (or the floor, if it finds no table in 3 seconds), the title and file select in a window over it until the first level rises out of the base. The Digital Crown out of it opens the window as usual |
-| Forget the room | Wipes every room saved from before (Your room, remembered, below) and starts saving afresh from what's scanned now |
+| Graphics › Resolution | The headset's render quality: 100% is its own, 70% the least it allows, 150% the most |
+| Graphics › Anti-aliasing | MSAA 2x or 4x in your room |
+| Graphics › Foveation | On (any level) or off. It changes the next time you open a window into the game |
+| Graphics › Textures | As on the other headsets: N64, mipmaps, or mipmaps with 2x to 16x anisotropic filtering |
+| Game › Character | Who Mario's played as (Play as anyone, above); also the button past the window's upper right |
+| Game › Hands | Gloves: Mario's white gloves, following your fingers joint by joint, over your hands wherever the game is (the window, the level, Mario out in your room), your own hands everywhere else. Your own: visionOS draws your hands over everything, as other apps do. Gloves don't show on hands holding Sense controllers |
+| Room › Start in | Window (default): the app opens on the cartridge, as above. Diorama: it opens on a diorama, its base on the table in front of you (or the floor, if it finds no table in 3 seconds), the title and file select in a window over it until the first level rises out of the base. The Digital Crown out of it opens the window as usual |
+| Room › Surroundings | Your room (default), or one of the game's courses all round you (Surroundings, above) |
+| Room › Room nearby | With a course round you: Hidden (the course everywhere), or your room kept 2, 4 or 6 m round you |
+| Room › Room mesh | Shown: the room as the game has it, what Mario stands on and bumps into out in it (and on the Mario 128 stage), drawn over it see-through and outlined: floors green, walls orange, ceilings red. For finding the invisible walls a scan left (a curtain, a chair's back, a bit of floor that came out as a slope). Where the scan has a gap in a table or the floor that the headset's plane detection did find (a dark tabletop, a rug in dim light), the plane is laid in, in 5 cm strips, solid for Mario too; and where the scan is lumpy within 2.5 cm of a plane (a rug, a tabletop), it's put flat onto it. What visionOS labels floor, table, seat or bed is smoothed; what it takes for walls is straightened onto the wall's plane (within 3 cm), and where the scan has none of a wall, it's laid in. Hidden by default |
+| Room › Forget the room | Wipes every room saved from before (Your room, remembered, above) and starts saving afresh from what's scanned now |
 | Refresh rate, Sharpening | Not in the menu: visionOS sets them itself. The game in your room is drawn at the headset's rate (90, 100 or 120 frames a second), each frame where things are at that moment between the game's own 30 |
 | Bring Mario back | Out in your room or held: back into the game where he went out (or was picked up) |
 
@@ -582,15 +592,6 @@ controllers works there.
 **Running it again.** With a free Apple ID the app stops opening after 7 days: open the project in Xcode and press
 Run again. Your saves and options stay. After `git pull`, run step 3 again before you press Run, so the libraries
 are built from the new sources.
-
-> **Coming soon to Vision Pro:**
->
-> - **Immersive environments**: play surrounded by the game's own courses, standing in a level with its water,
->   lava, sand and trees around you, in place of your room.
-> - **A reorganized options menu**: the pause menu's options split into smaller menus (Graphics, Game, Room and
->   Cheats › Hands), moved through with the D-pad as with the stick.
->
-> Both work already and will be here in an update shortly.
 
 ## Troubleshooting
 
