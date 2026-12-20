@@ -24,6 +24,13 @@ struct Scenery {
     static func capture(_ index: Int32, maker: GameFrameMaker) -> Scenery? {
         var spot = [Float](repeating: 0, count: 4)
         guard sm64unity_scenery_spot(index, &spot) == 1, sm64unity_scenery_capture(index) == 1 else { return nil }
+        #if DEBUG
+        // (-surroundingsspot x,y,z,yaw: stand there instead, to try a place without rebuilding the game)
+        if let i = CommandLine.arguments.firstIndex(of: "-surroundingsspot"), i + 1 < CommandLine.arguments.count {
+            let given = CommandLine.arguments[i + 1].split(separator: ",").compactMap { Float($0) }
+            if given.count == 4 { spot = given }
+        }
+        #endif
         let frame = maker.make()
         let start = SIMD3(spot[0], spot[1], spot[2])
         // (the level's start is on the ground or just above it; entering, Mario drops in from 1000 units above it)

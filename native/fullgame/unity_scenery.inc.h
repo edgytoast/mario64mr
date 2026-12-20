@@ -396,8 +396,10 @@ static const struct UnitySceneryPiece unity_scenery_pieces_thi[] = {
     { { 0 } },
 };
 
-/* (each area's geo.inc.c, in its order; MARIO_POS from each level's script.c, where Mario lands entering it, the
- * courtyard's turned round to face into it rather than the castle wall). The menu's names for them: patch_sm64ex.py's
+/* (each area's geo.inc.c, in its order. Where you stand: where Mario lands entering it (its script.c's MARIO_POS), the
+ * courtyard's turned round to face into it rather than the castle wall and Lethal Lava Land's toward its walkways;
+ * for Whomp's Fortress, Cool, Cool Mountain, Shifting Sand Land, Tall, Tall Mountain and Tiny-Huge Island, a place
+ * among the level facing into it, chosen by eye). The menu's names for them: patch_sm64ex.py's
  * SCENERIES, after its first (your room), in this order */
 static const struct UnityScenery unity_sceneries[] = {
     { "Castle Grounds", BACKGROUND_OCEAN_SKY, { -1328, 260, 4664 }, 180, {
@@ -412,28 +414,28 @@ static const struct UnityScenery unity_sceneries[] = {
         { LAYER_OPAQUE, bob_seg7_dl_07004390 }, { LAYER_OPAQUE, bob_seg7_dl_07009D80 },
         { LAYER_TRANSPARENT_DECAL, bob_seg7_dl_0700A470 }, { LAYER_ALPHA, bob_seg7_dl_0700A920 },
         { LAYER_OPAQUE, bob_seg7_dl_0700DD18 }, { LAYER_OPAQUE, bob_seg7_dl_0700E338 } }, unity_scenery_pieces_bob, NULL, NULL },
-    { "Whomp's Fortress", BACKGROUND_BELOW_CLOUDS, { 2600, 256, 5120 }, 90, {
+    { "Whomp's Fortress", BACKGROUND_BELOW_CLOUDS, { -2500, 1024, 4000 }, 135, {
         { LAYER_OPAQUE, wf_seg7_dl_070050C8 }, { LAYER_OPAQUE_DECAL, wf_seg7_dl_070052B8 },
         { LAYER_TRANSPARENT_DECAL, wf_seg7_dl_07005538 }, { LAYER_TRANSPARENT, wf_seg7_dl_07005690 } }, unity_scenery_pieces_wf, unity_scenery_movtex_wf, unity_scenery_water_wf },
     { "Jolly Roger Bay", BACKGROUND_ABOVE_CLOUDS, { -6750, 1126, 1482 }, 90, {
         { LAYER_ALPHA, jrb_seg7_dl_07002FD0 }, { LAYER_OPAQUE, jrb_seg7_dl_07004940 }, { LAYER_OPAQUE, jrb_seg7_dl_07004C78 },
         { LAYER_OPAQUE, jrb_seg7_dl_070058C8 }, { LAYER_OPAQUE, jrb_seg7_dl_070069B0 }, { LAYER_OPAQUE, jrb_seg7_dl_07007570 },
         { LAYER_ALPHA, jrb_seg7_dl_07007718 } }, NULL, unity_scenery_movtex_jrb, unity_scenery_water_jrb },
-    { "Cool, Cool Mountain", BACKGROUND_SNOW_MOUNTAINS, { -1512, 2560, -2305 }, 140, {
+    { "Cool, Cool Mountain", BACKGROUND_SNOW_MOUNTAINS, { -4000, -1535, 4000 }, 120, {
         { LAYER_OPAQUE, ccm_seg7_dl_0700B090 }, { LAYER_OPAQUE, ccm_seg7_dl_0700B1D8 }, { LAYER_OPAQUE, ccm_seg7_dl_0700C380 },
         { LAYER_ALPHA, ccm_seg7_dl_0700D578 }, { LAYER_TRANSPARENT_DECAL, ccm_seg7_dl_0700DDF0 } }, unity_scenery_pieces_ccm, unity_scenery_movtex_ccm, unity_scenery_water_ccm },
-    { "Lethal Lava Land", BACKGROUND_FLAMING_SKY, { -3839, 154, 6272 }, 90, {
+    { "Lethal Lava Land", BACKGROUND_FLAMING_SKY, { -3839, 154, 6272 }, 45, {
         { LAYER_OPAQUE, lll_seg7_dl_070134E0 }, { LAYER_ALPHA, lll_seg7_dl_070138F8 }, { LAYER_ALPHA, lll_seg7_dl_070137C0 } }, unity_scenery_pieces_lll, unity_scenery_movtex_lll, NULL },
-    { "Shifting Sand Land", BACKGROUND_DESERT, { 653, 38, 6566 }, 88, {
+    { "Shifting Sand Land", BACKGROUND_DESERT, { 1500, 0, 0 }, 270, {
         { LAYER_OPAQUE, ssl_seg7_dl_07009F48 }, { LAYER_OPAQUE, ssl_seg7_dl_0700BA78 }, { LAYER_ALPHA, ssl_seg7_dl_0700BC18 },
         { LAYER_TRANSPARENT_DECAL, ssl_seg7_dl_0700BD00 } }, unity_scenery_pieces_ssl, unity_scenery_movtex_ssl, unity_scenery_water_ssl },
     { "Snowman's Land", BACKGROUND_SNOW_MOUNTAINS, { 5541, 1024, 443 }, 270, {
         { LAYER_OPAQUE, sl_seg7_dl_07005478 }, { LAYER_TRANSPARENT, sl_seg7_dl_070056B0 }, { LAYER_OPAQUE, sl_seg7_dl_070073D0 },
         { LAYER_ALPHA, sl_seg7_dl_07007880 }, { LAYER_TRANSPARENT, sl_seg7_dl_070088B0 },
         { LAYER_TRANSPARENT_DECAL, sl_seg7_dl_07008D58 }, { LAYER_OPAQUE, sl_seg7_dl_0700A5A0 } }, unity_scenery_pieces_sl, unity_scenery_movtex_sl, unity_scenery_water_sl },
-    { "Tall, Tall Mountain", BACKGROUND_OCEAN_SKY, { 102, -4332, 5734 }, 45, {
+    { "Tall, Tall Mountain", BACKGROUND_OCEAN_SKY, { 5000, -3848, 5500 }, 225, {
         { LAYER_OPAQUE, ttm_seg7_dl_0700A120 }, { LAYER_OPAQUE, ttm_seg7_dl_0700A2E0 } }, unity_scenery_pieces_ttm, unity_scenery_movtex_ttm, unity_scenery_water_ttm },
-    { "Tiny-Huge Island", BACKGROUND_OCEAN_SKY, { -7372, -2969, 7373 }, 149, {
+    { "Tiny-Huge Island", BACKGROUND_OCEAN_SKY, { -1500, -511, 3500 }, 112, {
         { LAYER_OPAQUE, thi_seg7_dl_07005260 }, { LAYER_OPAQUE, thi_seg7_dl_07006968 }, { LAYER_ALPHA, thi_seg7_dl_07007008 },
         { LAYER_TRANSPARENT, thi_seg7_dl_070072E8 }, { LAYER_TRANSPARENT_DECAL, thi_seg7_dl_070073C0 } }, unity_scenery_pieces_thi, unity_scenery_movtex_thi, unity_scenery_water_thi },
 };
