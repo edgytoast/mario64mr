@@ -3,7 +3,7 @@
 <p align="center"><img src="media/mario-out-of-the-game.gif" width="400" alt="Reaching into the game window, picking Mario up and setting him down on a real table, where he runs around and jumps back in"></p>
 
 Mixed reality Super Mario 64 for Meta Quest 3, 3S and 2 (and the
-[Steam Frame](#steam-frame), and, experimental, [PICO](#pico-experimental)). A Super Mario 64 cartridge sits in your room. Stretch it
+[Steam Frame](#steam-frame), and, experimental, [PICO](#pico-experimental) and [Apple Vision Pro](#apple-vision-pro-in-progress)). A Super Mario 64 cartridge sits in your room. Stretch it
 open with your hands into a window onto the game, then play the whole game with the Touch controller in your right
 hand. Your left hand reaches in, picks Mario up, and carries him out onto your desk.
 
@@ -49,6 +49,7 @@ The tool in this repository makes the game from your ROM on your own computer, a
 | `install_mario64mr.bat` | On Windows: double-click it, and it does everything below for you |
 | `install_mario64mr.py` | Makes the game from your ROM and pushes it to the headset |
 | `native/` | Mario 64 MR's changes to the game's sources, applied by the tool |
+| `visionos/` | The Apple Vision Pro app: an Xcode project you build yourself ([how](#running-it-on-your-vision-pro)) |
 
 ## You need
 
@@ -472,29 +473,7 @@ L1 or R1 (the grip) takes the cartridge, the window's frame and the diorama's ba
 L2 opens the cartridge or closes the window, and the stick up or down resizes the window (on the base: up / down
 scales it, left / right turns it).
 
-**Building it.** visionOS runs no code that isn't signed into the app, so instead of an app to download you build it
-yourself in Xcode, with the game made from your ROM inside it.
-
-You need a Mac with Xcode 26 or later and its visionOS platform (Xcode › Settings › Components), and an Apple ID
-(signed in under Xcode › Settings › Accounts). [XcodeGen](https://github.com/yonaskolb/XcodeGen) is optional: if it's
-installed, the project is made again from `visionos/project.yml`.
-
-1. Make the game for visionOS, with your team ID (Xcode › Settings › Accounts) and a bundle identifier of your own:
-
-   ```
-   python3 install_mario64mr.py "Super Mario 64 (USA).z64" --visionos --team ABCDE12345 --bundle-id com.yourname.mario64mr
-   ```
-
-   It builds the three libraries as XCFrameworks, for the headset and the simulator, and the game data into
-   `visionos/Build` (never committed), writes your team and bundle identifier to `visionos/Local.xcconfig` (not
-   committed either), and opens `visionos/Mario64MR.xcodeproj` in Xcode. Add `--label my-label.png` to put your own
-   label on the cartridge, or `--no-open` to leave Xcode closed. Without `--team`, choose your team and a bundle
-   identifier under Signing & Capabilities in Xcode instead.
-2. Turn on Developer Mode on the Vision Pro (Settings › Privacy & Security), pair it with Xcode (Window › Devices and
-   Simulators), choose it as the run destination and press Run. Or choose the visionOS simulator: everything but your
-   hands, the room's surfaces and the controllers works there.
-
-With a free Apple ID the app stops opening after 7 days: run it from Xcode again. Your saves and options stay.
+**Building it.** See [Running it on your Vision Pro](#running-it-on-your-vision-pro), below.
 
 **Texture packs.** Texture packs made for sm64ex (the PC port), HD ones too, work on Vision Pro. In the app's
 window, choose **Texture packs**, then **+**, and pick the pack in the Files app: a `.zip`, or a folder, with a `gfx`
@@ -542,6 +521,76 @@ it's also Options › Game › Character.
 | Forget the room | Wipes every room saved from before (Your room, remembered, below) and starts saving afresh from what's scanned now |
 | Refresh rate, Sharpening | Not in the menu: visionOS sets them itself. The game in your room is drawn at the headset's rate (90, 100 or 120 frames a second), each frame where things are at that moment between the game's own 30 |
 | Bring Mario back | Out in your room or held: back into the game where he went out (or was picked up) |
+
+### Running it on your Vision Pro
+
+visionOS runs no code that isn't signed into the app, so there's no app to download: you build it yourself in
+Xcode, with the game made from your ROM inside it, and run it on your headset from there.
+
+**You need:**
+
+- A Mac with **Xcode 26** or later, and its **visionOS** platform (Xcode › Settings › Components).
+- An **Apple ID**, signed in under Xcode › Settings › Accounts. A free one works (see the 7-day limit below).
+- Your own **Super Mario 64 (USA)** ROM, as for the other headsets (see [You need](#you-need)).
+- The Mac tools from [You need](#you-need): `xcode-select --install` gives you `git`, `make`, `patch` and a C
+  compiler; `python3` comes with them.
+- Optional: [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`). If it's installed, the
+  project is made again from `visionos/project.yml`.
+- Optional: a gamepad (DualSense, Xbox) or PS VR2 Sense controllers, paired with the Vision Pro in Settings ›
+  Bluetooth. A keyboard works too.
+
+**Steps:**
+
+1. Get this repository on your Mac:
+
+   ```
+   git clone https://github.com/mikedinicola/mario64mr.git
+   cd mario64mr
+   ```
+
+2. Find your **team ID**: Xcode › Settings › Accounts, choose your Apple ID, and it's the 10-character code by your
+   team (for a free Apple ID, "Personal Team"). Pick a **bundle identifier** of your own, such as
+   `com.yourname.mario64mr`.
+
+3. Make the game for visionOS, with your ROM, team ID and bundle identifier:
+
+   ```
+   python3 install_mario64mr.py "Super Mario 64 (USA).z64" --visionos --team ABCDE12345 --bundle-id com.yourname.mario64mr
+   ```
+
+   The first run takes a while: it downloads the sources, extracts the game's data from your ROM and builds the
+   three libraries as XCFrameworks, for the headset and the simulator. It puts them and the game data in
+   `visionos/Build` (never committed), writes your team and bundle identifier to `visionos/Local.xcconfig` (not
+   committed either), and opens `visionos/Mario64MR.xcodeproj` in Xcode. Add `--label my-label.png` to put your own
+   label on the cartridge, or `--no-open` to leave Xcode closed. Without `--team`, choose your team and a bundle
+   identifier under Signing & Capabilities in Xcode instead.
+
+4. Pair the Vision Pro with Xcode. With the headset on and on the same Wi-Fi as the Mac, open Settings › General ›
+   Remote Devices on the Vision Pro, then in Xcode open Window › Devices and Simulators: the headset shows up there.
+   Pair it, and enter the code the headset shows.
+
+5. Turn on **Developer Mode** on the Vision Pro (Settings › Privacy & Security › Developer Mode; it appears once the
+   headset has been paired with Xcode). The headset restarts; confirm it when it asks.
+
+6. In Xcode, choose your Vision Pro as the run destination (at the top of the window) and press **Run** (⌘R). The
+   first time, the headset may say the developer isn't trusted: on the Vision Pro open Settings › General › VPN &
+   Device Management, trust your Apple ID, and press Run again.
+
+Or choose the **visionOS simulator** as the run destination: everything but your hands, the room's surfaces and the
+controllers works there.
+
+**Running it again.** With a free Apple ID the app stops opening after 7 days: open the project in Xcode and press
+Run again. Your saves and options stay. After `git pull`, run step 3 again before you press Run, so the libraries
+are built from the new sources.
+
+> **Coming soon to Vision Pro:**
+>
+> - **Immersive environments**: play surrounded by the game's own courses, standing in a level with its water,
+>   lava, sand and trees around you, in place of your room.
+> - **A reorganized options menu**: the pause menu's options split into smaller menus (Graphics, Game, Room and
+>   Cheats › Hands), moved through with the D-pad as with the stick.
+>
+> Both work already and will be here in an update shortly.
 
 ## Troubleshooting
 
