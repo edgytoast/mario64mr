@@ -397,7 +397,7 @@ static const struct UnitySceneryPiece unity_scenery_pieces_thi[] = {
 };
 
 /* (each area's geo.inc.c, in its order. Where you stand: where Mario lands entering it (its script.c's MARIO_POS), the
- * courtyard's turned round to face into it rather than the castle wall and Lethal Lava Land's toward its walkways;
+ * courtyard's turned round to face into it rather than the castle wall and Lethal Lava Land's toward its buildings;
  * for Whomp's Fortress, Cool, Cool Mountain, Shifting Sand Land, Tall, Tall Mountain and Tiny-Huge Island, a place
  * among the level facing into it, chosen by eye). The menu's names for them: patch_sm64ex.py's
  * SCENERIES, after its first (your room), in this order */
@@ -424,7 +424,7 @@ static const struct UnityScenery unity_sceneries[] = {
     { "Cool, Cool Mountain", BACKGROUND_SNOW_MOUNTAINS, { -4000, -1535, 4000 }, 120, {
         { LAYER_OPAQUE, ccm_seg7_dl_0700B090 }, { LAYER_OPAQUE, ccm_seg7_dl_0700B1D8 }, { LAYER_OPAQUE, ccm_seg7_dl_0700C380 },
         { LAYER_ALPHA, ccm_seg7_dl_0700D578 }, { LAYER_TRANSPARENT_DECAL, ccm_seg7_dl_0700DDF0 } }, unity_scenery_pieces_ccm, unity_scenery_movtex_ccm, unity_scenery_water_ccm },
-    { "Lethal Lava Land", BACKGROUND_FLAMING_SKY, { -3839, 154, 6272 }, 45, {
+    { "Lethal Lava Land", BACKGROUND_FLAMING_SKY, { -3839, 154, 6272 }, 180, {
         { LAYER_OPAQUE, lll_seg7_dl_070134E0 }, { LAYER_ALPHA, lll_seg7_dl_070138F8 }, { LAYER_ALPHA, lll_seg7_dl_070137C0 } }, unity_scenery_pieces_lll, unity_scenery_movtex_lll, NULL },
     { "Shifting Sand Land", BACKGROUND_DESERT, { 1500, 0, 0 }, 270, {
         { LAYER_OPAQUE, ssl_seg7_dl_07009F48 }, { LAYER_OPAQUE, ssl_seg7_dl_0700BA78 }, { LAYER_ALPHA, ssl_seg7_dl_0700BC18 },
