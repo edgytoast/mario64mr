@@ -51,7 +51,7 @@ After you update this repository, run step 2 again before you build in Xcode.
 
 ## Controls and known issues
 
-- The game starts in a flat window. **Open a window into the game** puts it in your room, and the Digital Crown brings you back.
+- The game opens in a window in your room. Press the Digital Crown to go to a flat window, and **Open a window into the game** there to come back.
 - **Take Mario out:** pinch him, carry him out of the window and let go.
 - **Diorama:** hold the window low over a table and let go above the glowing circle.
 - **Controller:** on a DualSense, Cross is A, Square or Circle is B, L2 is Z, R2 is R and the right stick is the C buttons.
